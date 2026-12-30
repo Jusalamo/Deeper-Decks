@@ -613,6 +613,14 @@ input:checked+.tog-track:before{transform:translateX(17px);}
 #camBar{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #cam button,.camBtn{border:0;border-radius:14px;min-height:48px;padding:0 18px;background:#fff;color:#141414;font:900 .95rem Figtree,sans-serif}
 .camBtn{min-height:36px;width:36px;padding:0;border-radius:10px;background:#ffffff1a;color:#fff;display:flex;align-items:center;justify-content:center}
+#room{position:fixed;inset:0;z-index:7050;background:#141414;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
+#room button,#room select,#room input,.onlineBtn{border:0;border-radius:12px;min-height:42px;padding:0 14px;background:#ffffff1a;color:#fff;font:800 .9rem Figtree,sans-serif}
+#room option{color:#000}#room .main{background:#fff;color:#141414}.onlineBtn{width:100%;margin-top:10px}
+#stage{flex:1;min-height:0;overflow-y:auto;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;font:900 1.5rem/1.35 Figtree,sans-serif}
+#stage img{width:min(220px,28vh);border-radius:16px}#stage small{color:#27C07A;font-size:1rem}
+.rrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:480px}
+.tile{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#ffffff12}.tile video{width:100%;height:100%;object-fit:cover}.tile span{position:absolute;left:6px;bottom:4px;font:800 .7rem Figtree,sans-serif;text-shadow:0 1px 3px #000}
 </style>
 </head>
 <body>
@@ -1947,7 +1955,6 @@ const SONG_CACHE = [
 ["Higher","Burna Boy ft. Tems"],
 ["Ojuelegba","Wizkid"],
 ["Come Closer","Wizkid ft. Drake"],
-["Don Jazzy","Fireboy DML"],
 ["Peru","Fireboy DML"],
 ["Monalisa","Lojay"],
 ["Finesse (Remix)","Pheelz ft. BNXN"],
@@ -1957,19 +1964,8 @@ const SONG_CACHE = [
 ["Joro","Wizkid"],
 ["Dimensions","Burna Boy"],
 ["Overdue","Rema & Chris Brown"],
-["Mnike","Tyler ICU & Tumelo za"],
-["iSpani","Kabza De Small"],
-["Stimela","Kabza De Small"],
-["Sbindi Sami","DJ Maphorisa & Kabza De Small"],
-["Banyana","DJ Maphorisa & Kabza De Small"],
-["Piano Hub","Kelvin Momo"],
-["Nomvula","MFR Souls"],
-["Abo Mvelo","Mas Musiq"],
+["Mnike","Tyler ICU & Tumelo.za"],
 ["Love You Tonight","Ami Faku"],
-["Into Ingawe","Ami Faku & Yuppe"],
-["Nkulunkulu","Sun-El Musician"],
-["Inkabi","Inkabi Nation & Big Zulu"],
-["Uwrongo","DJ Maphorisa"],
 ["Ke Star","Focalistic ft. Vigro Deep"],
 ["John Vuli Gate","Mapara A Jazz"],
 ["Hips Don't Lie","Shakira"],
@@ -2100,7 +2096,29 @@ const SONG_CACHE = [
 ["Bandana", "Fireboy DML & Asake"],
 ["Commas", "Ayra Starr"],
 ["Sability", "Ayra Starr"],
-["Ozeba", "Rema"]
+["Ozeba", "Rema"],
+["Smells Like Teen Spirit", "Nirvana"],
+["In the End", "Linkin Park"],
+["Numb", "Linkin Park"],
+["Boulevard of Broken Dreams", "Green Day"],
+["Basket Case", "Green Day"],
+["Zombie", "The Cranberries"],
+["Creep", "Radiohead"],
+["Back In Black", "AC/DC"],
+["Highway to Hell", "AC/DC"],
+["We Will Rock You", "Queen"],
+["Hotel California", "Eagles"],
+["Sweet Home Alabama", "Lynyrd Skynyrd"],
+["Chasing Cars", "Snow Patrol"],
+["Use Somebody", "Kings of Leon"],
+["Sex on Fire", "Kings of Leon"],
+["Do I Wanna Know?", "Arctic Monkeys"],
+["Bring Me to Life", "Evanescence"],
+["Iris", "Goo Goo Dolls"],
+["Country Roads", "John Denver"],
+["Jolene", "Dolly Parton"],
+["Sweet Dreams", "Eurythmics"],
+["Billionaire", "Travie McCoy"]
 ].map(([title,artist])=>({title,artist}));
 
 
@@ -3019,7 +3037,7 @@ obSkip=()=>{localStorage.setItem('dd_how','1');const t=$('onboardingTour');t.cla
 
 /* Genres */
 let genre='All';
-const G=[['Amapiano',/Kabza|Maphorisa|Tyler ICU|Kelvin Momo|MFR Souls|Mas Musiq|Focalistic|Mapara|TitoM|Young Stunna/],['Afrobeats',/Rema|Burna|Wizkid|Asake|Davido|Tems|Fireboy|Lojay|Pheelz|CKay|Ayra|Tyla|Victony|2Baba|Yemi|Master KG|Ami Faku|Sun-El|Inkabi|Kizz|Oxlade|Omah/],['Hip-Hop',/Kanye|Jay-Z|Drake|Kendrick|J\. Cole|Cardi|Megan|Lil |Juice|Eminem|Nicki|Travis|Post Malone|Tyler, the|Gunna|DaBaby|24k|Metro|OutKast|50 Cent|Nelly|Doja|Ice Spice/],['R&B',/SZA|Weeknd|Frank Ocean|Usher|Chris Brown|Alicia|Mariah|Whitney|TLC|Destiny|Silk Sonic|Jazmine|Muni|Childish/],['Latin',/Bad Bunny|Balvin|Daddy|Fonsi|Shakira/]];
+const G=[['Amapiano',/Kabza|Maphorisa|Tyler ICU|Kelvin Momo|MFR Souls|Mas Musiq|Focalistic|Mapara|TitoM|Young Stunna|Tyla$/],['SA Hits',/Master KG|Ami Faku|Sun-El|Big Zulu/],['Afrobeats',/Rema\b|Burna|Wizkid|Asake|Davido|Tems|Fireboy|Lojay|Pheelz|CKay|Ayra|Victony|2Baba|Yemi|Kizz|Oxlade|Omah/],['Rock',/Nirvana|Linkin|Green Day|Cranberries|Radiohead|AC\/DC|Queen$|Eagles|Skynyrd|Snow Patrol|Kings of Leon|Arctic|Evanescence|Goo Goo|Killers|White Stripes|Guns N|Survivor|Bon Jovi|Journey|Oasis|Coldplay$/],['Reggae',/Marley|Sean Paul|Shaggy/],['Hip-Hop',/Kanye|Jay-Z|Drake|Kendrick|J\. Cole|Cardi|Megan|Lil |Juice|Eminem|Nicki|Travis Scott|Post Malone|Tyler, the|Gunna|DaBaby|24k|Metro|OutKast|50 Cent|Nelly|Doja|Ice Spice/],['R&B',/SZA|Weeknd|Frank Ocean|Usher|Chris Brown|Alicia|Mariah|Whitney|TLC|Destiny|Silk Sonic|Jazmine|Muni|Childish/],['Latin',/Bad Bunny|Balvin|Daddy|Fonsi|Shakira/]];
 const genreOf=s=>G.find(g=>g[1].test(s.artist))?.[0]||'Pop';
 document.querySelector('.sr-main').insertAdjacentHTML('afterbegin','<div id="genres">'+['All',...G.map(g=>g[0]),'Pop'].map(n=>`<button class="${n==='All'?'on':''}">${n}</button>`).join('')+'</div>');
 $('genres').onclick=e=>{const b=e.target.closest('button');if(!b||_srSpinning)return;genre=b.textContent;[...$('genres').children].forEach(x=>x.classList.toggle('on',x===b))};
@@ -3064,10 +3082,10 @@ const tourKey=()=>'dd_tour_'+(currentUser?.id||'guest');
 const seen=()=>read(tourKey(),[]);
 const open=id=>$(id).style.display==='flex';
 const busy=()=>!currentUser||document.querySelector('#authScreen.show,#passOverlay.show,#pauseOverlay.show,#confirmSheet.show,#paywallModal.show,#profileDrawer.open,#histDrawer.open,#endScreen.show,.dots-menu.open,.dots-menu.show')||shown($('intro'));
-const context=()=>{if(busy())return;if(open('playerModal'))return live||deckType?null:'setup';if(open('deckModal'))return deckType?null:'deck';
+const context=()=>{if(busy()||$('room'))return;if(open('playerModal'))return live||deckType?null:'setup';if(open('deckModal'))return deckType?null:'deck';
  if([...document.querySelectorAll('.modal-overlay')].some(m=>m.style.display==='flex'))return;
  if(!$('cam')&&$('songRouletteScreen').classList.contains('visible'))return shown($('srVerdictBar'))?'verdict':shown($('srIdleBar'))?'song':null;
- if(!$('cam')&&deckType&&$('app').classList.contains('visible')&&$('activeCard'))return 'cards'};
+ if(!$('cam')&&!$('room')&&deckType&&$('app').classList.contains('visible')&&$('activeCard'))return 'cards'};
 let tour=null,prev;
 const close=()=>{$('coach')?.remove();tour=null};
 const done=all=>{localStorage.setItem(tourKey(),JSON.stringify(all?Object.keys(TOURS):[...seen(),tour.name]));close()};
@@ -3105,7 +3123,7 @@ const openCam=async facing=>{closeCam();
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280}},audio:true})}catch(e){showConfirm({title:'Camera unavailable',msg:'Allow camera and microphone access, and open the game from its https link.',okLabel:'OK'});return}
  const song=$('songRouletteScreen').classList.contains('visible');
  document.body.insertAdjacentHTML('beforeend','<div id="cam"><canvas></canvas><div id="camBar"></div></div>');
- const root=$('cam'),cv=root.querySelector('canvas'),x=cv.getContext('2d'),vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=stream;await vid.play();
+ const root=$('cam'),cv=root.querySelector('canvas'),x=cv.getContext('2d'),vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=stream;vid.style.cssText='position:absolute;width:2px;height:2px;opacity:.01';root.append(vid);await vid.play();vid.onpause=()=>vid.play().catch(()=>{});
  cv.width=720;cv.height=Math.round(720*innerHeight/innerWidth);
  const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>fn(b);$('camBar').append(b);return b};
  if(song){btn('Spin',()=>{if(shown($('srIdleBar')))spinSong()});btn('Pass',()=>{if(shown($('srVerdictBar')))rateSong('pass')});btn('Drink',()=>{if(shown($('srVerdictBar')))rateSong('drink')})}
@@ -3115,16 +3133,16 @@ const openCam=async facing=>{closeCam();
   rec=new MediaRecorder(out,{mimeType:type});rec.ondataavailable=e=>parts.push(e.data);
   rec.onstop=()=>{const file=new File(parts,'deeper-decks.'+type.slice(6),{type});$('camSave')?.remove();if(!$('camBar'))return;
    btn('Save video',()=>{if(navigator.canShare?.({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}}).id='camSave'};
-  rec.start();b.textContent='Stop'});
+  rec.start(1000);b.textContent='Stop'});
  btn('Flip',()=>openCam(facing==='user'?'environment':'user'));btn('Close',closeCam);
  loadFinder().catch(()=>{});
- let pos={x:360,y:cv.height*.32},n=0;
+ let cover={},pos={x:360,y:cv.height*.32},n=0;
  const wrap=(text,w)=>text.split(' ').reduce((l,word)=>{const t=(l[l.length-1]+' '+word).trim();if(x.measureText(t).width>w&&l[l.length-1])l.push(word);else l[l.length-1]=t;return l},['']);
  (function draw(){if(!root.isConnected)return;requestAnimationFrame(draw);if(!vid.videoWidth)return;
   const k=Math.max(cv.width/vid.videoWidth,cv.height/vid.videoHeight),w=vid.videoWidth*k,ht=vid.videoHeight*k,ox=(cv.width-w)/2,oy=(cv.height-ht)/2,mirror=facing==='user';
   x.save();if(mirror){x.translate(cv.width,0);x.scale(-1,1)}x.drawImage(vid,ox,oy,w,ht);x.restore();
-  if(finder&&n++%3===0){const f=finder.detectForVideo(vid,performance.now()).detections.map(d=>d.boundingBox).sort((a,b)=>b.width-a.width)[0];
-   if(f){let cx=ox+(f.originX+f.width/2)*k;if(mirror)cx=cv.width-cx;pos.tx=cx;pos.ty=oy+f.originY*k-60}}
+  if(vid.paused)vid.play().catch(()=>{});if(finder&&n++%6===0)try{const f=finder.detectForVideo(vid,performance.now()).detections.map(d=>d.boundingBox).sort((a,b)=>b.width-a.width)[0];
+   if(f){let cx=ox+(f.originX+f.width/2)*k;if(mirror)cx=cv.width-cx;pos.tx=cx;pos.ty=oy+f.originY*k-60}}catch(e){}
   if(pos.tx!==undefined){pos.x+=(pos.tx-pos.x)*.25;pos.y+=(pos.ty-pos.y)*.25}
   const q=document.querySelector('#cardSlot .card-question'),head=song?$('srSongTitle').textContent:(document.querySelector('#cardSlot .card-player')?.textContent.trim()||'Deeper-Decks™'),
    body=song?$('srSongArtist').textContent+(shown($('srPlayerTag'))?' · '+$('srPlayerTag').textContent:''):(q?.textContent||'Tap Next card');
@@ -3132,8 +3150,60 @@ const openCam=async facing=>{closeCam();
   x.fillStyle='#141414e6';x.beginPath();x.roundRect?x.roundRect(cx-300,top,600,bh,28):x.rect(cx-300,top,600,bh);x.fill();
   x.fillStyle='#27C07A';x.font='900 38px Figtree,sans-serif';x.fillText(head,cx,top+52,560);
   x.fillStyle='#fff';x.font='800 34px Figtree,sans-serif';lines.forEach((l,i)=>x.fillText(l,cx,top+100+i*42));
+  if(song&&shown($('srVerdictBar'))){const src=$('srAlbumContent').querySelector('img')?.src;if(src&&cover.from!==src){cover=new Image();cover.crossOrigin='anonymous';cover.from=src;cover.src=src}
+   if(src&&cover.complete&&cover.naturalWidth)x.drawImage(cover,cx-110,top+bh+16,220,220)}
   x.font='800 24px Figtree,sans-serif';x.fillText('deeper-decks.vercel.app',360,70)})()};
 const reset1=fullReset;fullReset=()=>{closeCam();reset1()};
+
+/* Online rooms: Supabase passes messages, WebRTC carries video directly between phones */
+let R=null;
+const leave=()=>{if(!R)return;Object.values(R.pc).forEach(p=>p.close());R.stream?.getTracks().forEach(t=>t.stop());R.ch&&getSB().removeChannel(R.ch);R=null;$('room')?.remove()};
+const openRoom=preset=>{leave();if(!getSB()){showConfirm({title:'You’re offline',msg:'Online rooms need internet. You can still play on one phone.',okLabel:'OK'});return}
+ document.body.insertAdjacentHTML('beforeend',`<div id="room"><div id="stage">Play online</div><input id="rName" maxlength="16" placeholder="Your name"><input id="rCode" maxlength="5" placeholder="Room code (leave empty to create)" style="width:280px;text-align:center"><button class="main" id="rGo">Create or join</button><button id="rX">Back</button></div>`);
+ $('rName').value=currentUser?.guest?'':currentUser?.name||'';$('rCode').value=preset||'';$('rX').onclick=leave;
+ $('rGo').onclick=()=>join($('rName').value.trim()||'Player',$('rCode').value.trim().toUpperCase()||genCode().slice(0,5))};
+const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toString(36).slice(2,10);R={pc:{},used:new Set(),turn:0,state:null,stream:null};const r=R;
+ $('room').innerHTML=`<div class="rrow"><b>Room ${code}</b><button id="rShare">Invite</button><button id="rMic">Mute</button><button id="rCam">Camera off</button><button id="rX">Leave</button></div><div id="stage">Invite your friends, then deal a card or spin a song.</div>
+ <div class="rrow"><select id="rDeck">${Object.keys(DECKS).filter(k=>!isGuest()||k==='platonic').map(k=>`<option value="${k}">${LABELS[k]}</option>`).join('')}</select><button class="main" id="rCard">Next card</button></div>
+ <div class="rrow"><select id="rGenre">${['All',...G.map(g=>g[0]),'Pop'].map(g=>`<option>${g}</option>`).join('')}</select><button class="main" id="rSpin">Spin song</button></div><div id="tiles"></div>`;
+ try{r.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320}},audio:{echoCancellation:true}})}catch(e){}
+ if(R!==r)return;
+ const tile=(id,label,stream)=>{let t=$('t_'+id);if(!t){t=document.createElement('div');t.className='tile';t.id='t_'+id;t.innerHTML='<video autoplay playsinline></video><span></span>';$('tiles').append(t)}t.querySelector('span').textContent=label;const v=t.querySelector('video');if(stream&&v.srcObject!==stream){v.muted=id===me;v.srcObject=stream;v.play().catch(()=>{})}};
+ tile(me,name+' (you)',r.stream);
+ const ch=r.ch=getSB().channel('dd-room-'+code,{config:{presence:{key:me}}}),send=(event,payload)=>ch.send({type:'broadcast',event,payload});
+ const names=()=>Object.fromEntries(Object.entries(ch.presenceState()).map(([k,v])=>[k,v[0].name]));
+ const peer=id=>{if(r.pc[id])return r.pc[id];const pc=r.pc[id]=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pc.q=[];
+  if(r.stream)r.stream.getTracks().forEach(t=>pc.addTrack(t,r.stream));else{pc.addTransceiver('video');pc.addTransceiver('audio')}
+  pc.onicecandidate=e=>e.candidate&&send('sig',{to:id,from:me,ice:e.candidate});pc.ontrack=e=>tile(id,names()[id]||'Friend',e.streams[0]);return pc};
+ const show=s=>{r.state=s;r.turn=s.turn;if(s.key)r.used.add(s.key);const st=$('stage');st.replaceChildren();
+  const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;st.append(el);return el};
+  add('small',s.who+s.what);if(s.song)art(s.title,s.artist,src=>{if(r.state===s){const i=document.createElement('img');i.src=src;st.insertBefore(i,st.children[1])}});add('div',s.title);if(s.artist)add('small',s.artist);
+  if(s.song)['Pass','Drink'].forEach(v=>{const b=add('button',v);b.className='main';b.onclick=()=>{const n={...s,song:0,what:'',who:s.who,title:v==='Pass'?'Passed!':'Drink!',artist:''};show(n);send('state',n)}})};
+ const deal=s=>{const list=Object.values(names());s.who=list[r.turn%list.length]||name;s.turn=r.turn+1;show(s);send('state',s)};
+ $('rCard').onclick=()=>{if(!checkGuestCardLimit())return;const d=$('rDeck').value;let left=DECKS[d].filter(c=>!r.used.has(c));if(!left.length)left=DECKS[d];const c=left[Math.random()*left.length|0];if(isGuest())spend();
+  deal({key:c,what:c.startsWith('DARE:')?', your dare':', your question',title:c.replace(/^DARE: /,'')})};
+ $('rSpin').onclick=()=>{if(isGuest()){if(_srGuestSpinsUsed>=3){showPaywall('song_spins',true);return}_srGuestSpinsUsed++}
+  const g=$('rGenre').value,set=SONG_CACHE.filter(s=>g==='All'||genreOf(s)===g);let left=set.filter(s=>!r.used.has(s.title+s.artist));if(!left.length)left=set;const s=left[Math.random()*left.length|0];
+  deal({key:s.title+s.artist,song:1,what:', sing it!',title:s.title,artist:s.artist})};
+ ch.on('broadcast',{event:'state'},m=>show(m.payload))
+ .on('broadcast',{event:'sig'},async({payload:m})=>{if(m.to!==me)return;const pc=peer(m.from);try{
+   if(m.sdp){await pc.setRemoteDescription(m.sdp);for(const c of pc.q.splice(0))await pc.addIceCandidate(c);if(m.sdp.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());send('sig',{to:m.from,from:me,sdp:pc.localDescription})}}
+   else if(pc.remoteDescription)await pc.addIceCandidate(m.ice);else pc.q.push(m.ice)}catch(e){console.warn(e)}})
+ .on('presence',{event:'sync'},()=>{const n=names(),ids=Object.keys(n);if(ids.length>6&&ids.sort().indexOf(me)>5){leave();return}
+   ids.filter(id=>id!==me).forEach(async id=>{tile(id,n[id]);if(!r.pc[id]&&me<id){const pc=peer(id);await pc.setLocalDescription(await pc.createOffer());send('sig',{to:id,from:me,sdp:pc.localDescription})}});
+   Object.keys(r.pc).filter(id=>!n[id]).forEach(id=>{r.pc[id].close();delete r.pc[id]});[...$('tiles').children].forEach(t=>{if(!n[t.id.slice(2)]&&t.id!=='t_'+me)t.remove()});
+   if(r.state&&ids.sort()[0]===me)send('state',r.state)})
+ .subscribe(st=>{if(st==='SUBSCRIBED')ch.track({name})});
+ $('rX').onclick=leave;
+ $('rShare').onclick=()=>{const url=location.origin+location.pathname+'?room='+code;navigator.share?navigator.share({url,text:'Join my Deeper-Decks room '+code}).catch(()=>{}):navigator.clipboard?.writeText(url)};
+ const flip=(b,kind,on,off)=>b.onclick=()=>{const t=r.stream?.getTracks().find(t=>t.kind===kind);if(t){t.enabled=!t.enabled;b.textContent=t.enabled?on:off}};
+ flip($('rMic'),'audio','Mute','Unmute');flip($('rCam'),'video','Camera off','Camera on')};
+const art=(title,artist,done)=>{const cb='art'+Math.random().toString(36).slice(2),el=document.createElement('script');window[cb]=d=>{el.remove();const a=d.results?.[0]?.artworkUrl100;if(a)done(a.replace('100x100','600x600'))};el.src=`https://itunes.apple.com/search?term=${encodeURIComponent(title+' '+artist)}&entity=song&limit=1&callback=${cb}`;document.head.append(el)};
+['startBtn','dotsMenu','srDotsMenu'].forEach(id=>{const b=document.createElement('button');b.className=id==='startBtn'?'onlineBtn':'dots-item';b.textContent='Play online with friends';b.onclick=()=>{closeDots();closeSRDots();openRoom()};id==='startBtn'?$(id).after(b):$(id).prepend(b)});
+let invite=new URLSearchParams(location.search).get('room');
+const open3=openPlayerModal;openPlayerModal=()=>{open3();if(invite){openRoom(invite.slice(0,5));invite=null}};
+/* Offline: keep a copy of the game on the phone */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
 </body>
