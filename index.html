@@ -608,6 +608,11 @@ input:checked+.tog-track:before{transform:translateX(17px);}
 #coach .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 #coach button{border:0;border-radius:10px;padding:9px 18px;font:900 .9rem Figtree,sans-serif;background:#141414;color:#fff}
 #coach button.skip{background:none;color:#666;padding:9px 0}
+.card-question{font-size:clamp(1.4rem,6.5vw,1.9rem)}
+#cam{position:fixed;inset:0;z-index:6950;background:#000}#cam canvas{width:100%;height:100%;object-fit:cover}
+#camBar{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#cam button,.camBtn{border:0;border-radius:14px;min-height:48px;padding:0 18px;background:#fff;color:#141414;font:900 .95rem Figtree,sans-serif}
+.camBtn{min-height:36px;width:36px;padding:0;border-radius:10px;background:#ffffff1a;color:#fff;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -3052,7 +3057,7 @@ const TOURS={
  setup:[['.pin-row','Add your players','Type a name and tap Add. You need at least 2.'],['#startBtn','Then start','When everyone is in, tap this button.']],
  deck:[['.deck-grid','Pick a deck','Tap the one that fits your group.'],['#confirmDeck','Start playing','Then tap here.']],
  cards:[['#cardSlot','This is your card','Tap it to draw. Read it out loud, then answer it or do the dare.'],['#drawBtn','Next turn','Done? Tap here and pass the phone to the player it names.'],['#skipBtn','Skip','Don’t want this one? Swap it. There may be a penalty.'],['#gbCardCount','Free cards','Guests get 10 cards. This shows how many are left.'],['.gb-signup','Want more?','Sign up free for unlimited cards.'],['#dotsBtn','Menu','Change deck or players, filter cards, switch to songs, or replay this guide.']],
- song:[['#genres','Choose the music','Pick a genre. You can change it before any turn.'],['#srSpinBtn','Spin','This picks a song and a player. That player sings.'],['#srDotsWrap','Menu','Change players, see history, switch to cards, or replay this guide.']],
+ song:[['#genres','Choose the music','Pick a genre. You can change it before any turn.'],['#srDotsWrap','Menu','Change players, see history, switch to cards, or replay this guide.'],['#srSpinBtn','Spin','This picks a song and a player. That player sings.'],],
  verdict:[['#srPlayerTag','Your singer','Hand them the floor. Play a clip if they need a hint.'],['#srVerdictBar','Judge it','Nailed it? Tap Pass. Missed it? Tap Drink.']]};
 const shown=el=>el&&el.getClientRects().length&&el.offsetWidth>0;
 const tourKey=()=>'dd_tour_'+(currentUser?.id||'guest');
@@ -3061,25 +3066,74 @@ const open=id=>$(id).style.display==='flex';
 const busy=()=>!currentUser||document.querySelector('#authScreen.show,#passOverlay.show,#pauseOverlay.show,#confirmSheet.show,#paywallModal.show,#profileDrawer.open,#histDrawer.open,#endScreen.show,.dots-menu.open,.dots-menu.show')||shown($('intro'));
 const context=()=>{if(busy())return;if(open('playerModal'))return live||deckType?null:'setup';if(open('deckModal'))return deckType?null:'deck';
  if([...document.querySelectorAll('.modal-overlay')].some(m=>m.style.display==='flex'))return;
- if($('songRouletteScreen').classList.contains('visible'))return shown($('srVerdictBar'))?'verdict':shown($('srIdleBar'))?'song':null;
- if(deckType&&$('app').classList.contains('visible')&&$('activeCard'))return 'cards'};
+ if(!$('cam')&&$('songRouletteScreen').classList.contains('visible'))return shown($('srVerdictBar'))?'verdict':shown($('srIdleBar'))?'song':null;
+ if(!$('cam')&&deckType&&$('app').classList.contains('visible')&&$('activeCard'))return 'cards'};
 let tour=null,prev;
 const close=()=>{$('coach')?.remove();tour=null};
 const done=all=>{localStorage.setItem(tourKey(),JSON.stringify(all?Object.keys(TOURS):[...seen(),tour.name]));close()};
 const step=()=>{const [sel,title,text]=tour.steps[tour.i],el=document.querySelector(sel);el.scrollIntoView({block:'nearest'});
  const r=el.getBoundingClientRect(),c=$('coach'),tip=c.querySelector('.tip'),arrow=c.querySelector('.arrow'),last=tour.i===tour.steps.length-1;
  Object.assign(c.querySelector('.hole').style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
- tip.querySelector('b').textContent=title;tip.querySelector('p').textContent=text;tip.querySelector('small').textContent=(tour.i+1)+' of '+tour.steps.length;tip.querySelector('.next').textContent=last?'Got it':'Next';
+ tip.querySelector('b').textContent=title;tip.querySelector('p').textContent=text;tip.querySelector('small').textContent=(tour.i+1)+' of '+tour.steps.length;
  const th=tip.offsetHeight,below=r.bottom+th+24<innerHeight,above=r.top-th-24>0;
  tip.style.top=(below?r.bottom+18:above?r.top-th-18:innerHeight-th-24)+'px';
  arrow.style.display=below||above?'':'none';arrow.style.left=Math.min(Math.max(r.left+r.width/2-8,28),innerWidth-44)+'px';arrow.style.top=(below?r.bottom+11:r.top-27)+'px'};
 const begin=name=>{const steps=TOURS[name].filter(s=>shown(document.querySelector(s[0])));if(!steps.length)return;tour={name,steps,i:0};
- document.body.insertAdjacentHTML('beforeend','<div id="coach" role="dialog"><div class="hole"></div><div class="arrow"></div><div class="tip"><b></b><p></p><div class="row"><button class="skip">Skip guide</button><small></small><button class="next"></button></div></div></div>');
+ document.body.insertAdjacentHTML('beforeend','<div id="coach" role="dialog"><div class="hole"></div><div class="arrow"></div><div class="tip"><b></b><p></p><div class="row"><button class="skip">Skip guide</button><small></small><em style="font-style:normal;font-weight:900">Tap the highlight</em></div></div></div>');
  $('coach').querySelector('.skip').onclick=e=>{e.stopPropagation();done(true)};
- $('coach').querySelector('.next').onclick=e=>{e.stopPropagation();if(++tour.i<tour.steps.length)step();else done()};
- $('coach').onclick=e=>e.stopPropagation();step()};
+ const t=tour,ACT=['#startBtn','.deck-grid','#confirmDeck','#cardSlot','#genres','#srSpinBtn','#srVerdictBar'];
+ $('coach').onclick=e=>{e.stopPropagation();if(t.wait)return;const sel=t.steps[t.i][0],r=document.querySelector(sel).getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){$('coach').querySelector('.tip').animate([{translate:'-8px'},{translate:'8px'},{translate:'0'}],250);return}
+  const c=$('coach');c.style.pointerEvents='none';const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('button,.d-opt');c.style.pointerEvents='';
+  if((sel==='.deck-grid'||sel==='#genres'||sel==='#srVerdictBar')&&!hit)return;
+  t.wait=1;sfx('draw');navigator.vibrate?.(30);c.querySelector('.hole').style.borderColor='#27C07A';c.querySelector('.tip b').textContent='Nice, you got it!';
+  setTimeout(()=>{if(tour!==t)return;t.wait=0;c.querySelector('.hole').style.borderColor='#fff';if(++t.i<t.steps.length)step();else done();
+   if(sel==='#cardSlot')drawCard();else if(ACT.includes(sel))(sel[0]==='#'&&sel!=='#genres'&&sel!=='#srVerdictBar'?document.querySelector(sel):hit)?.click()},600)};step()};
 setInterval(()=>{const now=context();if(tour&&now!==tour.name)close();if(!tour&&now&&now===prev&&!seen().includes(now))begin(now);prev=now},450);
 showHow=()=>{close();localStorage.removeItem(tourKey())};
+
+/* Camera mode: the card or song floats above the player's head, and can be recorded */
+const card1=renderCard;
+renderCard=c=>{card1(c);const q=document.querySelector('#cardSlot .card-question'),box=q.parentElement;let s=parseFloat(getComputedStyle(q).fontSize);while(q.offsetHeight>box.clientHeight&&s>15)q.style.fontSize=--s+'px'};
+const ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+document.querySelectorAll('#app .topbar-right,#songRouletteScreen .topbar-right').forEach(t=>{const b=document.createElement('button');b.className='camBtn';b.title='Camera mode';b.innerHTML=ICON;b.onclick=()=>openCam('user');t.prepend(b)});
+let stream,finder,rec;
+const loadFinder=async()=>{if(finder)return;const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',v=await import(base+'/vision_bundle.mjs');
+ finder=await v.FaceDetector.createFromOptions(await v.FilesetResolver.forVisionTasks(base+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},runningMode:'VIDEO'})};
+const closeCam=()=>{if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());$('cam')?.remove()};
+const openCam=async facing=>{closeCam();
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280}},audio:true})}catch(e){showConfirm({title:'Camera unavailable',msg:'Allow camera and microphone access, and open the game from its https link.',okLabel:'OK'});return}
+ const song=$('songRouletteScreen').classList.contains('visible');
+ document.body.insertAdjacentHTML('beforeend','<div id="cam"><canvas></canvas><div id="camBar"></div></div>');
+ const root=$('cam'),cv=root.querySelector('canvas'),x=cv.getContext('2d'),vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=stream;await vid.play();
+ cv.width=720;cv.height=Math.round(720*innerHeight/innerWidth);
+ const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>fn(b);$('camBar').append(b);return b};
+ if(song){btn('Spin',()=>{if(shown($('srIdleBar')))spinSong()});btn('Pass',()=>{if(shown($('srVerdictBar')))rateSong('pass')});btn('Drink',()=>{if(shown($('srVerdictBar')))rateSong('drink')})}
+ else btn('Next card',()=>drawCard());
+ btn('Record',b=>{if(rec?.state==='recording'){rec.stop();b.textContent='Record';return}
+  const out=cv.captureStream(30);stream.getAudioTracks().forEach(t=>out.addTrack(t));const type=MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm',parts=[];
+  rec=new MediaRecorder(out,{mimeType:type});rec.ondataavailable=e=>parts.push(e.data);
+  rec.onstop=()=>{const file=new File(parts,'deeper-decks.'+type.slice(6),{type});$('camSave')?.remove();if(!$('camBar'))return;
+   btn('Save video',()=>{if(navigator.canShare?.({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}}).id='camSave'};
+  rec.start();b.textContent='Stop'});
+ btn('Flip',()=>openCam(facing==='user'?'environment':'user'));btn('Close',closeCam);
+ loadFinder().catch(()=>{});
+ let pos={x:360,y:cv.height*.32},n=0;
+ const wrap=(text,w)=>text.split(' ').reduce((l,word)=>{const t=(l[l.length-1]+' '+word).trim();if(x.measureText(t).width>w&&l[l.length-1])l.push(word);else l[l.length-1]=t;return l},['']);
+ (function draw(){if(!root.isConnected)return;requestAnimationFrame(draw);if(!vid.videoWidth)return;
+  const k=Math.max(cv.width/vid.videoWidth,cv.height/vid.videoHeight),w=vid.videoWidth*k,ht=vid.videoHeight*k,ox=(cv.width-w)/2,oy=(cv.height-ht)/2,mirror=facing==='user';
+  x.save();if(mirror){x.translate(cv.width,0);x.scale(-1,1)}x.drawImage(vid,ox,oy,w,ht);x.restore();
+  if(finder&&n++%3===0){const f=finder.detectForVideo(vid,performance.now()).detections.map(d=>d.boundingBox).sort((a,b)=>b.width-a.width)[0];
+   if(f){let cx=ox+(f.originX+f.width/2)*k;if(mirror)cx=cv.width-cx;pos.tx=cx;pos.ty=oy+f.originY*k-60}}
+  if(pos.tx!==undefined){pos.x+=(pos.tx-pos.x)*.25;pos.y+=(pos.ty-pos.y)*.25}
+  const q=document.querySelector('#cardSlot .card-question'),head=song?$('srSongTitle').textContent:(document.querySelector('#cardSlot .card-player')?.textContent.trim()||'Deeper-Decks™'),
+   body=song?$('srSongArtist').textContent+(shown($('srPlayerTag'))?' · '+$('srPlayerTag').textContent:''):(q?.textContent||'Tap Next card');
+  x.textAlign='center';x.font='800 34px Figtree,sans-serif';const lines=wrap(body,540),bh=90+lines.length*42,cx=Math.min(Math.max(pos.x,310),410),top=Math.min(Math.max(pos.y-bh,110),cv.height-bh-260);
+  x.fillStyle='#141414e6';x.beginPath();x.roundRect?x.roundRect(cx-300,top,600,bh,28):x.rect(cx-300,top,600,bh);x.fill();
+  x.fillStyle='#27C07A';x.font='900 38px Figtree,sans-serif';x.fillText(head,cx,top+52,560);
+  x.fillStyle='#fff';x.font='800 34px Figtree,sans-serif';lines.forEach((l,i)=>x.fillText(l,cx,top+100+i*42));
+  x.font='800 24px Figtree,sans-serif';x.fillText('deeper-decks.vercel.app',360,70)})()};
+const reset1=fullReset;fullReset=()=>{closeCam();reset1()};
 })();
 </script>
 </body>
