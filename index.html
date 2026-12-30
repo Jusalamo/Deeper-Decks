@@ -621,6 +621,20 @@ input:checked+.tog-track:before{transform:translateX(17px);}
 .rrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:480px}
 .tile{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#ffffff12}.tile video{width:100%;height:100%;object-fit:cover}.tile span{position:absolute;left:6px;bottom:4px;font:800 .7rem Figtree,sans-serif;text-shadow:0 1px 3px #000}
+body:has(#songRouletteScreen.visible) :is(#app,#consecToast,#passOverlay),body:has(#songRouletteEnd[style*="flex"]) #app{display:none!important}
+.rtabs{display:flex;gap:6px}#room .rtabs button.on{background:#fff;color:#141414}
+#cam button[data-k="Pass"],#room button[data-k="Pass"],#rSpin{background:#27C07A!important;color:#fff!important}
+#cam button[data-k="Drink"],#room button[data-k="Drink"],#cam button[data-k="Record"],#room #rX{background:#E8294A!important;color:#fff!important}
+#cam button[data-k="Flip"],#cam button[data-k="Close"]{background:#000b;color:#fff}
+#room #rCard{background:#7C3AED;color:#fff}#stage button{min-width:160px;min-height:52px}
+/* song screen spacing: one row of genres, cover takes the space that is left */
+#songRouletteScreen .topbar{padding-bottom:10px}
+#genres{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;width:100%;flex:none;scrollbar-width:none;margin-bottom:12px!important}
+#genres::-webkit-scrollbar{display:none}#genres button{flex:none}
+.sr-main{flex:1 1 0!important;gap:0}
+.sr-art-wrap{flex:1 1 0!important;min-height:0!important}.sr-art-box{flex:1 1 0!important;height:auto!important;max-height:340px!important}
+.sr-info{flex:none;padding:14px 0!important}#srClip{margin-left:6px}
+.sr-action-bar{padding:4px 20px calc(20px + env(safe-area-inset-bottom))!important}
 </style>
 </head>
 <body>
@@ -2435,7 +2449,7 @@ function showSREndScreen(){
   if (isGuest()) {
     // Restore guestBar to card game timer mode
     const cardEl = document.getElementById('gbCardCount');
-    if (cardEl) cardEl.textContent = `${drawn} / 15 cards`;
+    if (cardEl) cardEl.textContent = '';
   }
   const end = document.getElementById('songRouletteEnd');
   end.style.display = 'flex';
@@ -2860,7 +2874,7 @@ function continueAsGuest(){
 function openForgotPassword(){document.getElementById('forgotModal').style.display='flex';document.getElementById('forgotEmail').value=document.getElementById('siEmail').value||'';document.getElementById('forgotErr').textContent='';document.getElementById('forgotSuccess').style.display='none';document.getElementById('forgotForm').style.display='';const sh=document.getElementById('forgotSheet');sh.classList.remove('animating');void sh.offsetWidth;sh.classList.add('animating');}
 function closeForgotPassword(){document.getElementById('forgotModal').style.display='none';}
 async function doForgotPassword(){const email=document.getElementById('forgotEmail').value.trim(),err=document.getElementById('forgotErr');err.style.color='#FF7085';if(!email){err.textContent='Please enter your email address.';return;}const sb=getSB();if(!sb){err.textContent='Auth service unavailable.';return;}const btn=document.getElementById('forgotBtn');btn.disabled=true;btn.innerHTML='<span class="auth-spinner"></span>Sending…';err.textContent='';try{const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});btn.disabled=false;btn.textContent='Send Reset Link';if(error){err.textContent=friendlyAuthError(error);return;}document.getElementById('forgotForm').style.display='none';document.getElementById('forgotSuccess').style.display='';}catch(e){btn.disabled=false;btn.textContent='Send Reset Link';err.textContent=networkOrError(e);}}
-function friendlyAuthError(error){const msg=(error.message||'').toLowerCase();if(msg.includes('invalid login')||msg.includes('invalid credentials'))return 'Incorrect email or password. Try again.';if(msg.includes('email not confirmed'))return 'Please confirm your email first, then sign in.';if(msg.includes('user already registered')||msg.includes('already been registered'))return 'An account with this email already exists. Try signing in.';if(msg.includes('password'))return 'Password must be at least 6 characters.';if(msg.includes('rate limit'))return 'Too many attempts. Please wait a minute and try again.';return error.message||'Something went wrong. Please try again.';}
+function friendlyAuthError(error){const msg=(error.message||'').toLowerCase();if(msg.includes('invalid login')||msg.includes('invalid credentials'))return 'Incorrect email or password. Try again.';if(msg.includes('email not confirmed'))return 'Please confirm your email first, then sign in.';if(msg.includes('user already registered')||msg.includes('already been registered'))return 'An account with this email already exists. Try signing in.';if(msg.includes('password'))return 'Password must be at least 6 characters.';if(msg.includes('rate limit'))return 'Sign-up limit reached. Play as Guest for now, or try again in an hour.';return error.message||'Something went wrong. Please try again.';}
 function networkOrError(e){if(e.message?.toLowerCase().includes('fetch')||e.message?.toLowerCase().includes('network'))return 'Connection failed. Check your internet and try again.';return e.message||'Something went wrong.';}
 function updateProfileBtn(){const btn=document.getElementById('profileBtn');if(!currentUser){btn.style.display='none';return;}btn.style.display='flex';const photo=getProfilePhoto();if(photo){btn.style.background='none';btn.innerHTML=`<img src="${photo}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;display:block;">`;}else{btn.style.background=currentUser.color;btn.innerHTML=initials(currentUser.name);btn.style.fontSize='.75rem';}}
 function openProfile(){const u=currentUser||{name:'Guest',email:'',color:'#555',guest:true};const stats=getLocalStats();renderProfileAvatar();document.getElementById('profileNameLbl').textContent=u.name;document.getElementById('profileEmailLbl').textContent=u.guest?'Playing as guest':u.email;document.getElementById('profileStats').innerHTML=`<div class="pstat"><div class="pstat-n">${stats.games||0}</div><div class="pstat-l">Games</div></div><div class="pstat"><div class="pstat-n">${stats.cards||0}</div><div class="pstat-l">Cards</div></div><div class="pstat"><div class="pstat-n">${stats.decks||0}</div><div class="pstat-l">Decks</div></div>`;const lbl=document.getElementById('profileAuthLabel');lbl.textContent=u.guest?'Sign In / Create Account':'Sign Out';document.getElementById('profileAuthAction').classList.toggle('danger',!u.guest);document.getElementById('profileBg').classList.add('show');document.getElementById('profileDrawer').classList.add('open');}
@@ -3057,17 +3071,17 @@ nextFilter=()=>{const t=[...document.querySelectorAll('.ftab')],n=t[(t.findIndex
 /* Switching games, and one player manager for both */
 let live=false;
 const start0=startSongRoulette;
-startSongRoulette=()=>{if(players.length<2)return;$('app').classList.remove('visible');start0();live=true};
+startSongRoulette=()=>{if(players.length<2)return;dismissC();document.querySelectorAll('.p-now').forEach(e=>e.remove());$('app').classList.remove('visible');start0();live=true};
 switchToSongs=()=>{closeDots();_gameMode='song';if(players.length<2){openPlayerModal();return}startSongRoulette()};
 switchToCards=()=>{_gameMode='card';$('songRouletteScreen').classList.remove('visible');$('app').classList.add('visible');if(isGuest())_updateGuestBar();if(!deckType)openPlayerModal()};
 const end0=showSREndScreen;showSREndScreen=()=>{live=false;end0()};
 for(const name of ['srSwitchToCards','srFullReset']){const f=window[name];window[name]=()=>{live=false;$('app').classList.add('visible');f()}}
-const manage=()=>{$('cardGameTab').style.display='';$('songRouletteTab').style.display='none';
+const manage=()=>{document.querySelector('#cardGameTab .modal-h').innerHTML=_gameMode==='song'?'Song Roulette':'<span class="rainbow-text">Deeper-Decks™</span>';$('cardGameTab').style.display='';$('songRouletteTab').style.display='none';
  if(_gameMode==='song'){renderP();$('startBtn').textContent=live?'Done':'Start Song Roulette';$('playerModalSub').textContent='Add at least 2 names · drag to reorder'}};
 const open2=openPlayerModal,tab0=switchGameModeTab,ok0=playerModalConfirm;
 openPlayerModal=()=>{open2();manage()};
 switchGameModeTab=t=>{tab0(t);manage()};
-playerModalConfirm=()=>{if(_gameMode!=='song')return ok0();if(!live)return startSongRoulette();
+playerModalConfirm=()=>{if(_gameMode!=='song'){if($('songRouletteScreen').classList.contains('visible')){live=false;$('songRouletteScreen').classList.remove('visible');$('app').classList.add('visible')}return ok0()}if(!live)return startSongRoulette();
  players.forEach(n=>_srPlayerStats[n]??={songs:0,passes:0,drinks:0});$('srPlayerBadge').textContent=players.length+' players';closeM('playerModal')};
 
 /* Spotlight guide: each screen explains itself once per account (or guest device) */
@@ -3125,7 +3139,7 @@ const openCam=async facing=>{closeCam();
  document.body.insertAdjacentHTML('beforeend','<div id="cam"><canvas></canvas><div id="camBar"></div></div>');
  const root=$('cam'),cv=root.querySelector('canvas'),x=cv.getContext('2d'),vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=stream;vid.style.cssText='position:absolute;width:2px;height:2px;opacity:.01';root.append(vid);await vid.play();vid.onpause=()=>vid.play().catch(()=>{});
  cv.width=720;cv.height=Math.round(720*innerHeight/innerWidth);
- const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>fn(b);$('camBar').append(b);return b};
+ const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.dataset.k=label;b.onclick=()=>fn(b);$('camBar').append(b);return b};
  if(song){btn('Spin',()=>{if(shown($('srIdleBar')))spinSong()});btn('Pass',()=>{if(shown($('srVerdictBar')))rateSong('pass')});btn('Drink',()=>{if(shown($('srVerdictBar')))rateSong('drink')})}
  else btn('Next card',()=>drawCard());
  btn('Record',b=>{if(rec?.state==='recording'){rec.stop();b.textContent='Record';return}
@@ -3164,27 +3178,34 @@ const openRoom=preset=>{leave();if(!getSB()){showConfirm({title:'You’re offlin
  $('rGo').onclick=()=>join($('rName').value.trim()||'Player',$('rCode').value.trim().toUpperCase()||genCode().slice(0,5))};
 const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toString(36).slice(2,10);R={pc:{},used:new Set(),turn:0,state:null,stream:null};const r=R;
  $('room').innerHTML=`<div class="rrow"><b>Room ${code}</b><button id="rShare">Invite</button><button id="rMic">Mute</button><button id="rCam">Camera off</button><button id="rX">Leave</button></div><div id="stage">Invite your friends, then deal a card or spin a song.</div>
- <div class="rrow"><select id="rDeck">${Object.keys(DECKS).filter(k=>!isGuest()||k==='platonic').map(k=>`<option value="${k}">${LABELS[k]}</option>`).join('')}</select><button class="main" id="rCard">Next card</button></div>
- <div class="rrow"><select id="rGenre">${['All',...G.map(g=>g[0]),'Pop'].map(g=>`<option>${g}</option>`).join('')}</select><button class="main" id="rSpin">Spin song</button></div><div id="tiles"></div>`;
- try{r.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320}},audio:{echoCancellation:true}})}catch(e){}
+ <div class="rtabs"><button id="tabC" class="on">Cards</button><button id="tabS">Songs</button></div><div class="rrow" id="rowC"><select id="rDeck">${Object.keys(DECKS).filter(k=>!isGuest()||k==='platonic').map(k=>`<option value="${k}">${LABELS[k]}</option>`).join('')}</select><button class="main" id="rCard">Next card</button></div>
+ <div class="rrow" id="rowS" style="display:none"><select id="rGenre">${['All',...G.map(g=>g[0]),'Pop'].map(g=>`<option>${g}</option>`).join('')}</select><button class="main" id="rSpin">Spin song</button></div><div id="tiles"></div>`;
+ try{r.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320}},audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){}
+ if(!r.stream?.getAudioTracks().length)$('stage').textContent='Your mic is off. Allow microphone access, then rejoin.';
  if(R!==r)return;
- const tile=(id,label,stream)=>{let t=$('t_'+id);if(!t){t=document.createElement('div');t.className='tile';t.id='t_'+id;t.innerHTML='<video autoplay playsinline></video><span></span>';$('tiles').append(t)}t.querySelector('span').textContent=label;const v=t.querySelector('video');if(stream&&v.srcObject!==stream){v.muted=id===me;v.srcObject=stream;v.play().catch(()=>{})}};
+ if(!r.stream)$('stage').textContent='Camera or mic is blocked. Allow access in your browser, then rejoin.';
+ const tile=(id,label,stream)=>{let t=$('t_'+id);if(!t){t=document.createElement('div');t.className='tile';t.id='t_'+id;t.innerHTML='<video autoplay playsinline></video><span></span>';$('tiles').append(t)}t.querySelector('span').textContent=label;const v=t.querySelector('video');v.muted=true;if(stream){if(v.srcObject!==stream){v.srcObject=stream}v.play().catch(()=>{});
+  if(id!==me){let a=t.querySelector('audio');if(!a){a=document.createElement('audio');a.autoplay=true;t.append(a)}if(a.srcObject!==stream)a.srcObject=stream;hear()}}};
+ const hear=()=>document.querySelectorAll('#tiles audio').forEach(a=>a.play().then(()=>$('rHear')?.remove()).catch(()=>{if(!$('rHear')){const b=document.createElement('button');b.id='rHear';b.className='main';b.textContent='Tap to hear friends';$('tiles').before(b)}}));
+ $('room').onclick=hear;
  tile(me,name+' (you)',r.stream);
  const ch=r.ch=getSB().channel('dd-room-'+code,{config:{presence:{key:me}}}),send=(event,payload)=>ch.send({type:'broadcast',event,payload});
  const names=()=>Object.fromEntries(Object.entries(ch.presenceState()).map(([k,v])=>[k,v[0].name]));
  const peer=id=>{if(r.pc[id])return r.pc[id];const pc=r.pc[id]=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pc.q=[];
   if(r.stream)r.stream.getTracks().forEach(t=>pc.addTrack(t,r.stream));else{pc.addTransceiver('video');pc.addTransceiver('audio')}
   pc.onicecandidate=e=>e.candidate&&send('sig',{to:id,from:me,ice:e.candidate});pc.ontrack=e=>tile(id,names()[id]||'Friend',e.streams[0]);return pc};
- const show=s=>{r.state=s;r.turn=s.turn;if(s.key)r.used.add(s.key);const st=$('stage');st.replaceChildren();
+ const mode=song=>{$('rowC').style.display=song?'none':'';$('rowS').style.display=song?'':'none';$('tabC').classList.toggle('on',!song);$('tabS').classList.toggle('on',song)};
+ $('tabC').onclick=()=>{mode(false);$('stage').textContent='Tap Next card.'};$('tabS').onclick=()=>{mode(true);$('stage').textContent='Tap Spin song.'};
+ const show=s=>{mode(!!s.isSong);r.state=s;r.turn=s.turn;if(s.key)r.used.add(s.key);const st=$('stage');st.replaceChildren();
   const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;st.append(el);return el};
   add('small',s.who+s.what);if(s.song)art(s.title,s.artist,src=>{if(r.state===s){const i=document.createElement('img');i.src=src;st.insertBefore(i,st.children[1])}});add('div',s.title);if(s.artist)add('small',s.artist);
-  if(s.song)['Pass','Drink'].forEach(v=>{const b=add('button',v);b.className='main';b.onclick=()=>{const n={...s,song:0,what:'',who:s.who,title:v==='Pass'?'Passed!':'Drink!',artist:''};show(n);send('state',n)}})};
+  if(s.song)['Pass','Drink'].forEach(v=>{const b=add('button',v);b.dataset.k=v;b.onclick=()=>{const n={...s,song:0,what:'',who:s.who,title:v==='Pass'?'Passed!':'Drink!',artist:''};show(n);send('state',n)}})};
  const deal=s=>{const list=Object.values(names());s.who=list[r.turn%list.length]||name;s.turn=r.turn+1;show(s);send('state',s)};
  $('rCard').onclick=()=>{if(!checkGuestCardLimit())return;const d=$('rDeck').value;let left=DECKS[d].filter(c=>!r.used.has(c));if(!left.length)left=DECKS[d];const c=left[Math.random()*left.length|0];if(isGuest())spend();
   deal({key:c,what:c.startsWith('DARE:')?', your dare':', your question',title:c.replace(/^DARE: /,'')})};
  $('rSpin').onclick=()=>{if(isGuest()){if(_srGuestSpinsUsed>=3){showPaywall('song_spins',true);return}_srGuestSpinsUsed++}
   const g=$('rGenre').value,set=SONG_CACHE.filter(s=>g==='All'||genreOf(s)===g);let left=set.filter(s=>!r.used.has(s.title+s.artist));if(!left.length)left=set;const s=left[Math.random()*left.length|0];
-  deal({key:s.title+s.artist,song:1,what:', sing it!',title:s.title,artist:s.artist})};
+  deal({key:s.title+s.artist,song:1,isSong:1,what:', sing it!',title:s.title,artist:s.artist})};
  ch.on('broadcast',{event:'state'},m=>show(m.payload))
  .on('broadcast',{event:'sig'},async({payload:m})=>{if(m.to!==me)return;const pc=peer(m.from);try{
    if(m.sdp){await pc.setRemoteDescription(m.sdp);for(const c of pc.q.splice(0))await pc.addIceCandidate(c);if(m.sdp.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());send('sig',{to:m.from,from:me,sdp:pc.localDescription})}}
@@ -3202,6 +3223,8 @@ const art=(title,artist,done)=>{const cb='art'+Math.random().toString(36).slice(
 ['startBtn','dotsMenu','srDotsMenu'].forEach(id=>{const b=document.createElement('button');b.className=id==='startBtn'?'onlineBtn':'dots-item';b.textContent='Play online with friends';b.onclick=()=>{closeDots();closeSRDots();openRoom()};id==='startBtn'?$(id).after(b):$(id).prepend(b)});
 let invite=new URLSearchParams(location.search).get('room');
 const open3=openPlayerModal;openPlayerModal=()=>{open3();if(invite){openRoom(invite.slice(0,5));invite=null}};
+/* Clearer sign-up limit message */
+const friendly0=friendlyAuthError;friendlyAuthError=e=>/rate limit/i.test(e.message||'')?'Sign-ups are temporarily limited. Try again later, or play as guest.':friendly0(e);
 /* Offline: keep a copy of the game on the phone */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
