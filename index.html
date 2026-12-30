@@ -600,6 +600,14 @@ input:checked+.tog-track:before{transform:translateX(17px);}
 #genres{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
 #genres button{border:0;border-radius:99px;padding:7px 12px;font:800 .8rem Figtree,sans-serif;background:#ffffff14;color:#fff}
 #genres button.on{background:#fff;color:#141414}
+#coach{position:fixed;inset:0;z-index:9600}
+#coach .hole{position:fixed;border:2px solid #fff;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.82);pointer-events:none}
+#coach .tip{position:fixed;left:16px;right:16px;max-width:360px;margin:auto;background:#fff;color:#141414;border-radius:16px;padding:14px 16px;font:600 .95rem/1.45 Figtree,sans-serif}
+#coach .tip b{display:block;font-weight:900;font-size:1.1rem}
+#coach .arrow{position:fixed;width:16px;height:16px;background:#fff;transform:rotate(45deg)}
+#coach .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+#coach button{border:0;border-radius:10px;padding:9px 18px;font:900 .9rem Figtree,sans-serif;background:#141414;color:#fff}
+#coach button.skip{background:none;color:#666;padding:9px 0}
 </style>
 </head>
 <body>
@@ -3002,7 +3010,7 @@ let how=false;
 maybeShowOnboarding=()=>false;maybeShowSwipeTip=()=>{};
 showHow=()=>{obStep=0;renderObSlide();const t=$('onboardingTour');t.style.display='flex';t.classList.add('show')};
 obSkip=()=>{localStorage.setItem('dd_how','1');const t=$('onboardingTour');t.classList.remove('show');t.style.display='none'};
-const open1=openPlayerModal;openPlayerModal=()=>{open1();if(!how&&!localStorage.getItem('dd_how')){how=true;showHow()}};
+
 
 /* Genres */
 let genre='All';
@@ -3038,6 +3046,40 @@ openPlayerModal=()=>{open2();manage()};
 switchGameModeTab=t=>{tab0(t);manage()};
 playerModalConfirm=()=>{if(_gameMode!=='song')return ok0();if(!live)return startSongRoulette();
  players.forEach(n=>_srPlayerStats[n]??={songs:0,passes:0,drinks:0});$('srPlayerBadge').textContent=players.length+' players';closeM('playerModal')};
+
+/* Spotlight guide: each screen explains itself once per account (or guest device) */
+const TOURS={
+ setup:[['.pin-row','Add your players','Type a name and tap Add. You need at least 2.'],['#startBtn','Then start','When everyone is in, tap this button.']],
+ deck:[['.deck-grid','Pick a deck','Tap the one that fits your group.'],['#confirmDeck','Start playing','Then tap here.']],
+ cards:[['#cardSlot','This is your card','Tap it to draw. Read it out loud, then answer it or do the dare.'],['#drawBtn','Next turn','Done? Tap here and pass the phone to the player it names.'],['#skipBtn','Skip','Don’t want this one? Swap it. There may be a penalty.'],['#gbCardCount','Free cards','Guests get 10 cards. This shows how many are left.'],['.gb-signup','Want more?','Sign up free for unlimited cards.'],['#dotsBtn','Menu','Change deck or players, filter cards, switch to songs, or replay this guide.']],
+ song:[['#genres','Choose the music','Pick a genre. You can change it before any turn.'],['#srSpinBtn','Spin','This picks a song and a player. That player sings.'],['#srDotsWrap','Menu','Change players, see history, switch to cards, or replay this guide.']],
+ verdict:[['#srPlayerTag','Your singer','Hand them the floor. Play a clip if they need a hint.'],['#srVerdictBar','Judge it','Nailed it? Tap Pass. Missed it? Tap Drink.']]};
+const shown=el=>el&&el.getClientRects().length&&el.offsetWidth>0;
+const tourKey=()=>'dd_tour_'+(currentUser?.id||'guest');
+const seen=()=>read(tourKey(),[]);
+const open=id=>$(id).style.display==='flex';
+const busy=()=>!currentUser||document.querySelector('#authScreen.show,#passOverlay.show,#pauseOverlay.show,#confirmSheet.show,#paywallModal.show,#profileDrawer.open,#histDrawer.open,#endScreen.show,.dots-menu.open,.dots-menu.show')||shown($('intro'));
+const context=()=>{if(busy())return;if(open('playerModal'))return live||deckType?null:'setup';if(open('deckModal'))return deckType?null:'deck';
+ if([...document.querySelectorAll('.modal-overlay')].some(m=>m.style.display==='flex'))return;
+ if($('songRouletteScreen').classList.contains('visible'))return shown($('srVerdictBar'))?'verdict':shown($('srIdleBar'))?'song':null;
+ if(deckType&&$('app').classList.contains('visible')&&$('activeCard'))return 'cards'};
+let tour=null,prev;
+const close=()=>{$('coach')?.remove();tour=null};
+const done=all=>{localStorage.setItem(tourKey(),JSON.stringify(all?Object.keys(TOURS):[...seen(),tour.name]));close()};
+const step=()=>{const [sel,title,text]=tour.steps[tour.i],el=document.querySelector(sel);el.scrollIntoView({block:'nearest'});
+ const r=el.getBoundingClientRect(),c=$('coach'),tip=c.querySelector('.tip'),arrow=c.querySelector('.arrow'),last=tour.i===tour.steps.length-1;
+ Object.assign(c.querySelector('.hole').style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
+ tip.querySelector('b').textContent=title;tip.querySelector('p').textContent=text;tip.querySelector('small').textContent=(tour.i+1)+' of '+tour.steps.length;tip.querySelector('.next').textContent=last?'Got it':'Next';
+ const th=tip.offsetHeight,below=r.bottom+th+24<innerHeight,above=r.top-th-24>0;
+ tip.style.top=(below?r.bottom+18:above?r.top-th-18:innerHeight-th-24)+'px';
+ arrow.style.display=below||above?'':'none';arrow.style.left=Math.min(Math.max(r.left+r.width/2-8,28),innerWidth-44)+'px';arrow.style.top=(below?r.bottom+11:r.top-27)+'px'};
+const begin=name=>{const steps=TOURS[name].filter(s=>shown(document.querySelector(s[0])));if(!steps.length)return;tour={name,steps,i:0};
+ document.body.insertAdjacentHTML('beforeend','<div id="coach" role="dialog"><div class="hole"></div><div class="arrow"></div><div class="tip"><b></b><p></p><div class="row"><button class="skip">Skip guide</button><small></small><button class="next"></button></div></div></div>');
+ $('coach').querySelector('.skip').onclick=e=>{e.stopPropagation();done(true)};
+ $('coach').querySelector('.next').onclick=e=>{e.stopPropagation();if(++tour.i<tour.steps.length)step();else done()};
+ $('coach').onclick=e=>e.stopPropagation();step()};
+setInterval(()=>{const now=context();if(tour&&now!==tour.name)close();if(!tour&&now&&now===prev&&!seen().includes(now))begin(now);prev=now},450);
+showHow=()=>{close();localStorage.removeItem(tourKey())};
 })();
 </script>
 </body>
