@@ -613,16 +613,7 @@ input:checked+.tog-track:before{transform:translateX(17px);}
 #camBar{position:absolute;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #cam button,.camBtn{border:0;border-radius:14px;min-height:48px;padding:0 18px;background:#fff;color:#141414;font:900 .95rem Figtree,sans-serif}
 .camBtn{min-height:36px;width:36px;padding:0;border-radius:10px;background:#ffffff1a;color:#fff;display:flex;align-items:center;justify-content:center}
-#room{position:fixed;inset:0;z-index:7050;background:#141414;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
-#room button,#room select,#room input,.onlineBtn{border:0;border-radius:12px;min-height:42px;padding:0 14px;background:#ffffff1a;color:#fff;font:800 .9rem Figtree,sans-serif}
-#room option{color:#000}#room .main{background:#fff;color:#141414}.onlineBtn{width:100%;margin-top:10px}
-#stage{flex:1;min-height:0;overflow-y:auto;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;font:900 1.5rem/1.35 Figtree,sans-serif}
-#stage img{width:min(220px,28vh);border-radius:16px}#stage small{color:#27C07A;font-size:1rem}
-.rrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:480px}
-.tile{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#ffffff12}.tile video{width:100%;height:100%;object-fit:cover}.tile span{position:absolute;left:6px;bottom:4px;font:800 .7rem Figtree,sans-serif;text-shadow:0 1px 3px #000}
-body:has(#songRouletteScreen.visible) :is(#app,#consecToast,#passOverlay),body:has(#songRouletteEnd[style*="flex"]) #app{display:none!important}
-.rtabs{display:flex;gap:6px}#room .rtabs button.on{background:#fff;color:#141414}
+body:has(#songRouletteScreen.visible) :is(#app,#consecToast,#passOverlay),body:has(#songRouletteEnd[style*="display: flex"]) #app{display:none!important}
 #cam button[data-k="Pass"],#room button[data-k="Pass"],#rSpin{background:#27C07A!important;color:#fff!important}
 #cam button[data-k="Drink"],#room button[data-k="Drink"],#cam button[data-k="Record"],#room #rX{background:#E8294A!important;color:#fff!important}
 #cam button[data-k="Flip"],#cam button[data-k="Close"]{background:#000b;color:#fff}
@@ -635,6 +626,15 @@ body:has(#songRouletteScreen.visible) :is(#app,#consecToast,#passOverlay),body:h
 .sr-art-wrap{flex:1 1 0!important;min-height:0!important}.sr-art-box{flex:1 1 0!important;height:auto!important;max-height:340px!important}
 .sr-info{flex:none;padding:14px 0!important}#srClip{margin-left:6px}
 .sr-action-bar{padding:4px 20px calc(20px + env(safe-area-inset-bottom))!important}
+#room{position:fixed;inset:0;z-index:7050;background:#141414;color:#fff;display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));font-family:Figtree,sans-serif}
+#room>*{flex:none}#room .rr{display:flex;gap:6px;align-items:center;justify-content:center;width:100%;max-width:420px;margin:0 auto}
+#room .rr>button,#room select,#room input{border:0;border-radius:12px;height:44px;padding:0 12px;background:#ffffff14;color:#fff;font:800 .88rem Figtree,sans-serif;flex:1;min-width:0}
+#room .rr>button.on,#room .rr>button.main{background:#fff;color:#141414}#room option{color:#000}#room .dots-wrap .dots-btn{width:44px;height:44px}
+#room>#stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+#stage .card{position:relative;flex:1;min-height:0;width:100%;max-width:320px}#stage .sr-song-title{font-size:1.3rem!important}#stage .sr-song-artist{font-size:.9rem!important}#stage .sr-info{padding:6px 0!important}
+#stage .sr-art-box{width:100%;max-width:320px}#stage .sr-bar-state{flex:none}#stage .sr-bar-state button{min-height:50px!important;min-width:0}
+#room>#tiles{display:flex;gap:6px;justify-content:center}.tile{position:relative;flex:1 1 0;max-width:112px;height:min(120px,16vh);border-radius:14px;overflow:hidden;background:#ffffff12}
+.tile video{width:100%;height:100%;object-fit:cover}.tile span{position:absolute;left:5px;right:5px;bottom:3px;font:800 .65rem Figtree,sans-serif;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden}
 </style>
 </head>
 <body>
@@ -3171,55 +3171,82 @@ const reset1=fullReset;fullReset=()=>{closeCam();reset1()};
 
 /* Online rooms: Supabase passes messages, WebRTC carries video directly between phones */
 let R=null;
-const leave=()=>{if(!R)return;Object.values(R.pc).forEach(p=>p.close());R.stream?.getTracks().forEach(t=>t.stop());R.ch&&getSB().removeChannel(R.ch);R=null;$('room')?.remove()};
+const leave=()=>{if(!R)return;const r=R;R=null;r.rec?.state==='recording'&&r.rec.stop();r.clip.pause();Object.values(r.pc).forEach(p=>p.close());r.stream?.getTracks().forEach(t=>t.stop());r.ch&&getSB().removeChannel(r.ch);$('room')?.remove()};
 const openRoom=preset=>{leave();if(!getSB()){showConfirm({title:'You’re offline',msg:'Online rooms need internet. You can still play on one phone.',okLabel:'OK'});return}
- document.body.insertAdjacentHTML('beforeend',`<div id="room"><div id="stage">Play online</div><input id="rName" maxlength="16" placeholder="Your name"><input id="rCode" maxlength="5" placeholder="Room code (leave empty to create)" style="width:280px;text-align:center"><button class="main" id="rGo">Create or join</button><button id="rX">Back</button></div>`);
- $('rName').value=currentUser?.guest?'':currentUser?.name||'';$('rCode').value=preset||'';$('rX').onclick=leave;
+ const inApp=/Instagram|FBAN|FBAV|TikTok|Snapchat|Line\//.test(navigator.userAgent);
+ document.body.insertAdjacentHTML('beforeend',`<div id="room" style="justify-content:center"><h2 style="text-align:center">Play online</h2>${inApp?'<p style="text-align:center">Open this link in Safari or Chrome, or your camera and mic may not work.</p>':''}<div class="rr"><input id="rName" maxlength="16" placeholder="Your name"></div><div class="rr"><input id="rCode" maxlength="5" placeholder="Room code (empty = new room)"></div><div class="rr"><button id="rBack">Back</button><button class="main" id="rGo">Join</button></div></div>`);
+ $('rName').value=currentUser?.guest?'':currentUser?.name||'';$('rCode').value=preset||'';$('rBack').onclick=()=>{$('room').remove()};
  $('rGo').onclick=()=>join($('rName').value.trim()||'Player',$('rCode').value.trim().toUpperCase()||genCode().slice(0,5))};
-const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toString(36).slice(2,10);R={pc:{},used:new Set(),turn:0,state:null,stream:null};const r=R;
- $('room').innerHTML=`<div class="rrow"><b>Room ${code}</b><button id="rShare">Invite</button><button id="rMic">Mute</button><button id="rCam">Camera off</button><button id="rX">Leave</button></div><div id="stage">Invite your friends, then deal a card or spin a song.</div>
- <div class="rtabs"><button id="tabC" class="on">Cards</button><button id="tabS">Songs</button></div><div class="rrow" id="rowC"><select id="rDeck">${Object.keys(DECKS).filter(k=>!isGuest()||k==='platonic').map(k=>`<option value="${k}">${LABELS[k]}</option>`).join('')}</select><button class="main" id="rCard">Next card</button></div>
- <div class="rrow" id="rowS" style="display:none"><select id="rGenre">${['All',...G.map(g=>g[0]),'Pop'].map(g=>`<option>${g}</option>`).join('')}</select><button class="main" id="rSpin">Spin song</button></div><div id="tiles"></div>`;
- try{r.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320}},audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){}
- if(!r.stream?.getAudioTracks().length)$('stage').textContent='Your mic is off. Allow microphone access, then rejoin.';
- if(R!==r)return;
- if(!r.stream)$('stage').textContent='Camera or mic is blocked. Allow access in your browser, then rejoin.';
- const tile=(id,label,stream)=>{let t=$('t_'+id);if(!t){t=document.createElement('div');t.className='tile';t.id='t_'+id;t.innerHTML='<video autoplay playsinline></video><span></span>';$('tiles').append(t)}t.querySelector('span').textContent=label;const v=t.querySelector('video');v.muted=true;if(stream){if(v.srcObject!==stream){v.srcObject=stream}v.play().catch(()=>{});
-  if(id!==me){let a=t.querySelector('audio');if(!a){a=document.createElement('audio');a.autoplay=true;t.append(a)}if(a.srcObject!==stream)a.srcObject=stream;hear()}}};
- const hear=()=>document.querySelectorAll('#tiles audio').forEach(a=>a.play().then(()=>$('rHear')?.remove()).catch(()=>{if(!$('rHear')){const b=document.createElement('button');b.id='rHear';b.className='main';b.textContent='Tap to hear friends';$('tiles').before(b)}}));
- $('room').onclick=hear;
- tile(me,name+' (you)',r.stream);
+const art=(title,artist,done)=>{const cb='art'+Math.random().toString(36).slice(2),el=document.createElement('script');window[cb]=d=>{el.remove();const a=d.results?.[0];if(a)done(a.artworkUrl100.replace('100x100','600x600'),a.previewUrl)};el.src=`https://itunes.apple.com/search?term=${encodeURIComponent(title+' '+artist)}&entity=song&limit=1&callback=${cb}`;document.head.append(el)};
+const getMedia=async()=>{const video={facingMode:'user',width:{ideal:320}},audio={echoCancellation:true,noiseSuppression:true};
+ for(const c of [{video,audio},{audio},{video}])try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){}return null};
+const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toString(36).slice(2,10),r=R={pc:{},used:new Set(),turn:0,state:null,clip:new Audio()};
+ const room=$('room');room.style.justifyContent='';
+ room.innerHTML=`<div class="rr"><button id="tabC" class="on">Cards</button><button id="tabS">Songs</button><div class="dots-wrap"><button class="dots-btn" id="rDots"><span class="dot" style="background:#fff"></span><span class="dot" style="background:#fff"></span><span class="dot" style="background:#fff"></span></button><div class="dots-menu" id="rMenu"><button class="dots-item" id="rRec">Record game</button><button class="dots-item" id="rSave" style="display:none">Save video</button><button class="dots-item" id="rRetry">Fix my camera and mic</button><button class="dots-item" id="rX">Leave room</button></div></div></div>
+ <div class="rr"><select id="rDeck">${Object.keys(DECKS).filter(k=>!isGuest()||k==='platonic').map(k=>`<option value="${k}">${LABELS[k]}</option>`).join('')}</select><select id="rGenre">${['All',...G.map(g=>g[0]),'Pop'].map(g=>`<option>${g}</option>`).join('')}</select><button class="main" id="rGo"></button></div>
+ <div id="stage"></div><div id="tiles"></div><div class="rr"><button id="rMic">Mute</button><button id="rCam">Camera off</button><button id="rShare">Invite ${code}</button></div>`;
+ let songs=false;const st=$('stage'),deck=()=>$('rDeck').value;
+ const el=(parent,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;parent.append(e);return e};
+ const idle=()=>{st.replaceChildren();if(songs){el(st,'div','sr-song-title','Tap Spin to get a song');return}
+  const d=deck(),card=el(st,'div','card');card.innerHTML=`<div class="card-welcome-face" style="background:${COLORS[d]}"><div class="card-welcome-title">${LABELS[d]}</div><div class="card-welcome-meta">Tap Next card</div></div>`};
+ const paint=()=>{$('tabC').classList.toggle('on',!songs);$('tabS').classList.toggle('on',songs);$('rDeck').style.display=songs?'none':'';$('rGenre').style.display=songs?'':'none';const b=$('rGo');b.textContent=songs?'Spin song':'Next card';b.style.cssText=`background:${songs?'#27C07A':COLORS[deck()]};color:#fff`};
+ const tab=v=>{songs=v;paint();idle()};$('tabC').onclick=()=>tab(false);$('tabS').onclick=()=>tab(true);$('rDeck').onchange=()=>tab(false);
  const ch=r.ch=getSB().channel('dd-room-'+code,{config:{presence:{key:me}}}),send=(event,payload)=>ch.send({type:'broadcast',event,payload});
+ const playClip=url=>{r.clip.src=url;r.clip.play().catch(()=>{})};
+ const show=s=>{r.state=s;r.turn=s.turn;r.used.add(s.key);songs=!!s.song;if(s.deck)$('rDeck').value=s.deck;paint();st.replaceChildren();
+  if(!s.song){const text=s.key.replace(/^DARE: /,''),col=COLORS[s.deck],card=el(st,'div','card card-enter');
+   card.innerHTML=`<div class="card-front-face"><div class="card-header">${chipHTML(s.key!==text,col)}<span class="card-num">#${s.turn}</span></div><div class="card-player" style="background:${col}"></div><div class="card-body"><p class="card-question"></p></div><div class="card-footer-line">Deeper-Decks™</div></div>`;
+   card.querySelector('.card-player').textContent=s.who;const q=card.querySelector('.card-question');q.textContent=text;let f=26;q.style.fontSize=f+'px';while(q.offsetHeight>q.parentElement.clientHeight&&f>13)q.style.fontSize=--f+'px';return}
+  const box=el(st,'div','sr-art-box'),info=el(st,'div','sr-info');el(info,'div','sr-song-title',s.title);el(info,'div','sr-song-artist',s.artist);el(info,'div','sr-player-tag',s.verdict?`${s.who}: ${s.verdict}`:`${s.who}, sing it!`);
+  const clipBtn=el(info,'button','sr-player-tag','Play clip for everyone');clipBtn.style.display='none';
+  art(s.title,s.artist,(img,url)=>{if(r.state!==s)return;const i=el(box,'img','');i.crossOrigin='anonymous';i.src=img;if(url){clipBtn.style.display='';clipBtn.onclick=()=>{playClip(url);send('clip',{url})}}});
+  if(!s.verdict){const bar=el(st,'div','sr-bar-state');['Pass','Drink'].forEach(v=>{el(bar,'button','sr-verdict-'+v.toLowerCase(),v).onclick=()=>{r.clip.pause();const n={...s,verdict:v};show(n);sfx(v==='Pass'?'draw':'dare');send('state',n)}})}};
+ $('rGo').onclick=()=>{const list=Object.values(names());let s;r.clip.pause();
+  if(songs){if(isGuest()){if(_srGuestSpinsUsed>=3){showPaywall('song_spins',true);return}_srGuestSpinsUsed++}
+   const g=$('rGenre').value,set=SONG_CACHE.filter(x=>g==='All'||genreOf(x)===g),left=set.filter(x=>!r.used.has(x.title+x.artist)),x=(left.length?left:set)[Math.random()*(left.length||set.length)|0];s={song:1,title:x.title,artist:x.artist,key:x.title+x.artist}}
+  else{if(!checkGuestCardLimit())return;const d=deck(),left=DECKS[d].filter(c=>!r.used.has(c)),set=left.length?left:DECKS[d];s={deck:d,key:set[Math.random()*set.length|0]};if(isGuest())spend()}
+  s.who=list[r.turn%list.length]||name;s.turn=r.turn+1;show(s);sfx('draw');send('state',s)};
  const names=()=>Object.fromEntries(Object.entries(ch.presenceState()).map(([k,v])=>[k,v[0].name]));
+ const tile=(id,label)=>{let t=$('t_'+id);if(!t){t=el($('tiles'),'div','tile');t.id='t_'+id;t.innerHTML='<video autoplay playsinline muted></video><audio autoplay></audio><span></span>'}t.querySelector('span').textContent=label;return t};
+ const hear=()=>document.querySelectorAll('#tiles audio,#tiles video').forEach(m=>m.srcObject&&m.play().catch(()=>{}));
+ const feed=(id,stream)=>{const t=tile(id,id===me?name+' (you)':names()[id]||'Friend'),v=t.querySelector('video'),a=t.querySelector('audio');v.muted=true;v.srcObject=stream;if(id!==me)a.srcObject=stream;hear()};
+ const offer=async id=>{const pc=peer(id);await pc.setLocalDescription(await pc.createOffer());send('sig',{to:id,from:me,sdp:pc.localDescription})};
  const peer=id=>{if(r.pc[id])return r.pc[id];const pc=r.pc[id]=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pc.q=[];
-  if(r.stream)r.stream.getTracks().forEach(t=>pc.addTrack(t,r.stream));else{pc.addTransceiver('video');pc.addTransceiver('audio')}
-  pc.onicecandidate=e=>e.candidate&&send('sig',{to:id,from:me,ice:e.candidate});pc.ontrack=e=>tile(id,names()[id]||'Friend',e.streams[0]);return pc};
- const mode=song=>{$('rowC').style.display=song?'none':'';$('rowS').style.display=song?'':'none';$('tabC').classList.toggle('on',!song);$('tabS').classList.toggle('on',song)};
- $('tabC').onclick=()=>{mode(false);$('stage').textContent='Tap Next card.'};$('tabS').onclick=()=>{mode(true);$('stage').textContent='Tap Spin song.'};
- const show=s=>{mode(!!s.isSong);r.state=s;r.turn=s.turn;if(s.key)r.used.add(s.key);const st=$('stage');st.replaceChildren();
-  const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;st.append(el);return el};
-  add('small',s.who+s.what);if(s.song)art(s.title,s.artist,src=>{if(r.state===s){const i=document.createElement('img');i.src=src;st.insertBefore(i,st.children[1])}});add('div',s.title);if(s.artist)add('small',s.artist);
-  if(s.song)['Pass','Drink'].forEach(v=>{const b=add('button',v);b.dataset.k=v;b.onclick=()=>{const n={...s,song:0,what:'',who:s.who,title:v==='Pass'?'Passed!':'Drink!',artist:''};show(n);send('state',n)}})};
- const deal=s=>{const list=Object.values(names());s.who=list[r.turn%list.length]||name;s.turn=r.turn+1;show(s);send('state',s)};
- $('rCard').onclick=()=>{if(!checkGuestCardLimit())return;const d=$('rDeck').value;let left=DECKS[d].filter(c=>!r.used.has(c));if(!left.length)left=DECKS[d];const c=left[Math.random()*left.length|0];if(isGuest())spend();
-  deal({key:c,what:c.startsWith('DARE:')?', your dare':', your question',title:c.replace(/^DARE: /,'')})};
- $('rSpin').onclick=()=>{if(isGuest()){if(_srGuestSpinsUsed>=3){showPaywall('song_spins',true);return}_srGuestSpinsUsed++}
-  const g=$('rGenre').value,set=SONG_CACHE.filter(s=>g==='All'||genreOf(s)===g);let left=set.filter(s=>!r.used.has(s.title+s.artist));if(!left.length)left=set;const s=left[Math.random()*left.length|0];
-  deal({key:s.title+s.artist,song:1,isSong:1,what:', sing it!',title:s.title,artist:s.artist})};
- ch.on('broadcast',{event:'state'},m=>show(m.payload))
- .on('broadcast',{event:'sig'},async({payload:m})=>{if(m.to!==me)return;const pc=peer(m.from);try{
+  ['audio','video'].forEach(kind=>{const t=r.stream?.getTracks().find(t=>t.kind===kind);t?pc.addTrack(t,r.stream):pc.addTransceiver(kind)});
+  pc.onicecandidate=e=>e.candidate&&send('sig',{to:id,from:me,ice:e.candidate});const remote=new MediaStream();pc.ontrack=e=>{remote.addTrack(e.track);feed(id,remote)};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')tile(id,'Can’t connect: try Wi-Fi')};return pc};
+ const media=async()=>{r.stream?.getTracks().forEach(t=>t.stop());r.stream=await getMedia();if(R!==r){r.stream?.getTracks().forEach(t=>t.stop());return}
+  feed(me,r.stream||new MediaStream());const miss=['audio','video'].filter(k=>!r.stream?.getTracks().some(t=>t.kind===k));
+  if(miss.length)showConfirm({title:'Check your '+miss.map(k=>k==='audio'?'mic':'camera').join(' and '),msg:'Allow access in your browser settings, close other calls, then use “Fix my camera and mic” in the menu.',okLabel:'OK'})};
+ idle();paint();await media();if(R!==r)return;
+ ch.on('broadcast',{event:'state'},m=>{show(m.payload);sfx('draw')}).on('broadcast',{event:'clip'},m=>playClip(m.payload.url))
+ .on('broadcast',{event:'redo'},m=>{const id=m.payload.from;r.pc[id]?.close();delete r.pc[id];if(me<id)offer(id)})
+ .on('broadcast',{event:'sig'},async({payload:m})=>{if(m.to!==me)return;if(m.sdp?.type==='offer'&&r.pc[m.from]?.remoteDescription){r.pc[m.from].close();delete r.pc[m.from]}const pc=peer(m.from);try{
    if(m.sdp){await pc.setRemoteDescription(m.sdp);for(const c of pc.q.splice(0))await pc.addIceCandidate(c);if(m.sdp.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());send('sig',{to:m.from,from:me,sdp:pc.localDescription})}}
    else if(pc.remoteDescription)await pc.addIceCandidate(m.ice);else pc.q.push(m.ice)}catch(e){console.warn(e)}})
- .on('presence',{event:'sync'},()=>{const n=names(),ids=Object.keys(n);if(ids.length>6&&ids.sort().indexOf(me)>5){leave();return}
-   ids.filter(id=>id!==me).forEach(async id=>{tile(id,n[id]);if(!r.pc[id]&&me<id){const pc=peer(id);await pc.setLocalDescription(await pc.createOffer());send('sig',{to:id,from:me,sdp:pc.localDescription})}});
-   Object.keys(r.pc).filter(id=>!n[id]).forEach(id=>{r.pc[id].close();delete r.pc[id]});[...$('tiles').children].forEach(t=>{if(!n[t.id.slice(2)]&&t.id!=='t_'+me)t.remove()});
-   if(r.state&&ids.sort()[0]===me)send('state',r.state)})
- .subscribe(st=>{if(st==='SUBSCRIBED')ch.track({name})});
- $('rX').onclick=leave;
+ .on('presence',{event:'sync'},()=>{const n=names(),ids=Object.keys(n).sort();if(ids.length>6&&ids.indexOf(me)>5){leave();showConfirm({title:'Room is full',msg:'A room holds 6 people.',okLabel:'OK'});return}
+   ids.filter(id=>id!==me).forEach(id=>{tile(id,(Object.values(ch.presenceState()[id])[0].rec?'● ':'')+n[id]);if(!r.pc[id]&&me<id)offer(id)});
+   [...$('tiles').children].forEach(t=>{const id=t.id.slice(2);if(id!==me&&!n[id]){r.pc[id]?.close();delete r.pc[id];t.remove()}});if(r.state&&ids[0]===me)send('state',r.state)})
+ .subscribe(s=>{if(s==='SUBSCRIBED')ch.track({name});else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')showConfirm({title:'Couldn’t join',msg:'Check your internet, leave the room and try again.',okLabel:'OK'})});
+ $('room').onclick=e=>{hear();if(!e.target.closest('#rDots'))$('rMenu').classList.remove('open')};
+ $('rDots').onclick=()=>$('rMenu').classList.toggle('open');$('rX').onclick=leave;
+ $('rRetry').onclick=async()=>{await media();Object.values(r.pc).forEach(p=>p.close());r.pc={};send('redo',{from:me});Object.keys(names()).filter(id=>id!==me&&me<id).forEach(offer)};
  $('rShare').onclick=()=>{const url=location.origin+location.pathname+'?room='+code;navigator.share?navigator.share({url,text:'Join my Deeper-Decks room '+code}).catch(()=>{}):navigator.clipboard?.writeText(url)};
- const flip=(b,kind,on,off)=>b.onclick=()=>{const t=r.stream?.getTracks().find(t=>t.kind===kind);if(t){t.enabled=!t.enabled;b.textContent=t.enabled?on:off}};
- flip($('rMic'),'audio','Mute','Unmute');flip($('rCam'),'video','Camera off','Camera on')};
-const art=(title,artist,done)=>{const cb='art'+Math.random().toString(36).slice(2),el=document.createElement('script');window[cb]=d=>{el.remove();const a=d.results?.[0]?.artworkUrl100;if(a)done(a.replace('100x100','600x600'))};el.src=`https://itunes.apple.com/search?term=${encodeURIComponent(title+' '+artist)}&entity=song&limit=1&callback=${cb}`;document.head.append(el)};
+ const flip=(b,kind,on,off)=>b.onclick=()=>{const t=r.stream?.getTracks().find(t=>t.kind===kind);if(t){t.enabled=!t.enabled;b.textContent=t.enabled?on:off}};flip($('rMic'),'audio','Mute','Unmute');flip($('rCam'),'video','Camera off','Camera on');
+ /* Recording: draws the game and faces onto one canvas, and tells the room */
+ $('rRec').onclick=()=>{if(r.rec?.state==='recording'){r.rec.stop();return}
+  const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const x=cv.getContext('2d'),ac=getAC(),mix=ac.createMediaStreamDestination();
+  document.querySelectorAll('#tiles video').forEach(v=>{if(v.srcObject?.getAudioTracks().length)ac.createMediaStreamSource(v.srcObject).connect(mix)});
+  const out=cv.captureStream(30);mix.stream.getAudioTracks().forEach(t=>out.addTrack(t));const type=MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm',parts=[],rec=r.rec=new MediaRecorder(out,{mimeType:type});
+  const lines=(text,y,size,color)=>{x.font=`900 ${size}px Figtree,sans-serif`;x.fillStyle=color;x.textAlign='center';let l='';for(const w of text.split(' ')){if(x.measureText(l+w).width>620&&l){x.fillText(l,360,y);y+=size*1.3;l=''}l+=w+' '}x.fillText(l,360,y);return y+size*1.5};
+  const draw=()=>{if(rec.state!=='recording')return;requestAnimationFrame(draw);const s=r.state;x.fillStyle='#141414';x.fillRect(0,0,720,1280);let y=lines('Deeper-Decks™',80,40,'#fff')+30;
+   if(s){y=lines(s.who,y,40,s.song?'#27C07A':COLORS[s.deck]);const img=st.querySelector('img');if(s.song&&img?.naturalWidth){x.drawImage(img,160,y-20,400,400);y+=450}y=lines(s.song?s.title:s.key.replace(/^DARE: /,''),y,44,'#fff');if(s.song)lines(s.verdict||s.artist,y,32,'#aaa')}
+   const vs=[...document.querySelectorAll('#tiles video')],w=Math.min(232,700/Math.min(vs.length,3));vs.forEach((v,i)=>{if(v.videoWidth){const side=Math.min(v.videoWidth,v.videoHeight);x.drawImage(v,(v.videoWidth-side)/2,(v.videoHeight-side)/2,side,side,12+(i%3)*w,800+Math.floor(i/3)*w,w-8,w-8)}})};
+  rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{const file=new File(parts,'deeper-decks-room.'+type.slice(6),{type});if(R!==r)return;ch.track({name});$('rRec').textContent='Record game';$('rSave').style.display='';
+   $('rSave').onclick=()=>{if(navigator.canShare?.({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}};$('rMenu').classList.add('open')};
+  rec.start(1000);ch.track({name,rec:true});$('rRec').textContent='Stop recording';draw()}};
+/* Phones only allow sound after a tap: wake it on every tap, with a small click on buttons */
+document.addEventListener('pointerdown',e=>{if(!$('soundTog').checked)return;try{const c=getAC();c.resume();if(!e.target.closest('button'))return;const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=600;g.gain.setValueAtTime(.06,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.08);o.start();o.stop(c.currentTime+.08)}catch(e){}},true);
 ['startBtn','dotsMenu','srDotsMenu'].forEach(id=>{const b=document.createElement('button');b.className=id==='startBtn'?'onlineBtn':'dots-item';b.textContent='Play online with friends';b.onclick=()=>{closeDots();closeSRDots();openRoom()};id==='startBtn'?$(id).after(b):$(id).prepend(b)});
 let invite=new URLSearchParams(location.search).get('room');
 const open3=openPlayerModal;openPlayerModal=()=>{open3();if(invite){openRoom(invite.slice(0,5));invite=null}};
