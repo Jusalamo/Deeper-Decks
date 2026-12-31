@@ -617,7 +617,7 @@ body:has(#songRouletteScreen.visible) :is(#app,#consecToast,#passOverlay),body:h
 #cam button[data-k="Pass"],#room button[data-k="Pass"],#rSpin{background:#27C07A!important;color:#fff!important}
 #cam button[data-k="Drink"],#room button[data-k="Drink"],#cam button[data-k="Record"],#room #rX{background:#E8294A!important;color:#fff!important}
 #cam button[data-k="Flip"],#cam button[data-k="Close"]{background:#000b;color:#fff}
-#room #rCard{background:#7C3AED;color:#fff}#stage button{min-width:160px;min-height:52px}
+#room #rCard{background:#7C3AED;color:#fff}
 /* song screen spacing: one row of genres, cover takes the space that is left */
 #songRouletteScreen .topbar{padding-bottom:10px}
 #genres{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;width:100%;flex:none;scrollbar-width:none;margin-bottom:12px!important}
@@ -635,6 +635,14 @@ body:has(#songRouletteScreen.visible) :is(#app,#consecToast,#passOverlay),body:h
 #stage .sr-art-box{width:100%;max-width:320px}#stage .sr-bar-state{flex:none}#stage .sr-bar-state button{min-height:50px!important;min-width:0}
 #room>#tiles{display:flex;gap:6px;justify-content:center}.tile{position:relative;flex:1 1 0;max-width:112px;height:min(120px,16vh);border-radius:14px;overflow:hidden;background:#ffffff12}
 .tile video{width:100%;height:100%;object-fit:cover}.tile span{position:absolute;left:5px;right:5px;bottom:3px;font:800 .65rem Figtree,sans-serif;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden}
+/* setup-screen button, join screen, tighter room */
+.onlineBtn{width:100%;margin-top:8px;min-height:48px;border:1.5px solid #ffffff24;border-radius:13px;background:#ffffff12;color:#fff;font:800 .9rem Figtree,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+#room.join{justify-content:center;align-items:center;background:#000;overflow-y:auto}
+#room .rr>button,#room select{height:40px!important}#room{gap:6px!important}#room .dots-wrap .dots-btn{width:40px;height:40px}.tile{height:min(96px,13vh)!important}.tile.me video{transform:scaleX(-1)}
+#stage .sr-art-box{max-height:30vh!important}#stage .sr-bar-state button{min-height:44px!important}
+#stage .pillrow{display:flex;gap:6px;justify-content:center;align-items:stretch;margin-top:4px}
+#stage .pillrow>*,#srClip{margin:.3rem 0 0!important;font-size:.8rem!important;padding:6px 12px!important;line-height:1.2;vertical-align:middle}
+#stage .pillrow>*{margin:0!important}#stage button.sr-player-tag{background:#ffffff14;border-color:#ffffff30;color:#fff;cursor:pointer}#srClip{margin-left:6px!important}
 </style>
 </head>
 <body>
@@ -3174,14 +3182,14 @@ let R=null;
 const leave=()=>{if(!R)return;const r=R;R=null;r.rec?.state==='recording'&&r.rec.stop();r.clip.pause();Object.values(r.pc).forEach(p=>p.close());r.stream?.getTracks().forEach(t=>t.stop());r.ch&&getSB().removeChannel(r.ch);$('room')?.remove()};
 const openRoom=preset=>{leave();if(!getSB()){showConfirm({title:'You’re offline',msg:'Online rooms need internet. You can still play on one phone.',okLabel:'OK'});return}
  const inApp=/Instagram|FBAN|FBAV|TikTok|Snapchat|Line\//.test(navigator.userAgent);
- document.body.insertAdjacentHTML('beforeend',`<div id="room" style="justify-content:center"><h2 style="text-align:center">Play online</h2>${inApp?'<p style="text-align:center">Open this link in Safari or Chrome, or your camera and mic may not work.</p>':''}<div class="rr"><input id="rName" maxlength="16" placeholder="Your name"></div><div class="rr"><input id="rCode" maxlength="5" placeholder="Room code (empty = new room)"></div><div class="rr"><button id="rBack">Back</button><button class="main" id="rGo">Join</button></div></div>`);
+ document.body.insertAdjacentHTML('beforeend',`<div id="room" class="join"><div class="auth-logo">Deeper-Decks™</div><div class="auth-tagline">Play online with friends</div><div class="auth-card">${inApp?'<p class="auth-err" style="color:#FF7085">Open this link in Safari or Chrome so your camera and mic work.</p>':''}<div class="auth-field"><label class="auth-label">Your name</label><input class="auth-input" id="rName" maxlength="16"></div><div class="auth-field"><label class="auth-label">Room code</label><input class="auth-input" id="rCode" maxlength="5" placeholder="Leave empty to start a new room"></div><button class="auth-btn" id="rGo">Join room</button><button class="auth-guest" id="rBack" style="margin-top:8px">Back</button></div></div>`);
  $('rName').value=currentUser?.guest?'':currentUser?.name||'';$('rCode').value=preset||'';$('rBack').onclick=()=>{$('room').remove()};
  $('rGo').onclick=()=>join($('rName').value.trim()||'Player',$('rCode').value.trim().toUpperCase()||genCode().slice(0,5))};
 const art=(title,artist,done)=>{const cb='art'+Math.random().toString(36).slice(2),el=document.createElement('script');window[cb]=d=>{el.remove();const a=d.results?.[0];if(a)done(a.artworkUrl100.replace('100x100','600x600'),a.previewUrl)};el.src=`https://itunes.apple.com/search?term=${encodeURIComponent(title+' '+artist)}&entity=song&limit=1&callback=${cb}`;document.head.append(el)};
 const getMedia=async()=>{const video={facingMode:'user',width:{ideal:320}},audio={echoCancellation:true,noiseSuppression:true};
  for(const c of [{video,audio},{audio},{video}])try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){}return null};
 const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toString(36).slice(2,10),r=R={pc:{},used:new Set(),turn:0,state:null,clip:new Audio()};
- const room=$('room');room.style.justifyContent='';
+ const room=$('room');room.className='';
  room.innerHTML=`<div class="rr"><button id="tabC" class="on">Cards</button><button id="tabS">Songs</button><div class="dots-wrap"><button class="dots-btn" id="rDots"><span class="dot" style="background:#fff"></span><span class="dot" style="background:#fff"></span><span class="dot" style="background:#fff"></span></button><div class="dots-menu" id="rMenu"><button class="dots-item" id="rRec">Record game</button><button class="dots-item" id="rSave" style="display:none">Save video</button><button class="dots-item" id="rRetry">Fix my camera and mic</button><button class="dots-item" id="rX">Leave room</button></div></div></div>
  <div class="rr"><select id="rDeck">${Object.keys(DECKS).filter(k=>!isGuest()||k==='platonic').map(k=>`<option value="${k}">${LABELS[k]}</option>`).join('')}</select><select id="rGenre">${['All',...G.map(g=>g[0]),'Pop'].map(g=>`<option>${g}</option>`).join('')}</select><button class="main" id="rGo"></button></div>
  <div id="stage"></div><div id="tiles"></div><div class="rr"><button id="rMic">Mute</button><button id="rCam">Camera off</button><button id="rShare">Invite ${code}</button></div>`;
@@ -3192,16 +3200,18 @@ const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toStr
  const paint=()=>{$('tabC').classList.toggle('on',!songs);$('tabS').classList.toggle('on',songs);$('rDeck').style.display=songs?'none':'';$('rGenre').style.display=songs?'':'none';const b=$('rGo');b.textContent=songs?'Spin song':'Next card';b.style.cssText=`background:${songs?'#27C07A':COLORS[deck()]};color:#fff`};
  const tab=v=>{songs=v;paint();idle()};$('tabC').onclick=()=>tab(false);$('tabS').onclick=()=>tab(true);$('rDeck').onchange=()=>tab(false);
  const ch=r.ch=getSB().channel('dd-room-'+code,{config:{presence:{key:me}}}),send=(event,payload)=>ch.send({type:'broadcast',event,payload});
- const playClip=url=>{r.clip.src=url;r.clip.play().catch(()=>{})};
+ const stopClip=()=>{r.clip.pause();try{r.src?.stop()}catch(e){}r.src=null;r.n=(r.n||0)+1};
+ const playClip=async url=>{stopClip();const n=r.n;try{const ac=getAC();await ac.resume();const buf=await ac.decodeAudioData(await(await fetch(url)).arrayBuffer());if(n!==r.n||R!==r)return;
+  const s=r.src=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);r.mix&&s.connect(r.mix);s.start()}catch(e){if(n===r.n){r.clip.src=url;r.clip.play().catch(()=>{})}}};
  const show=s=>{r.state=s;r.turn=s.turn;r.used.add(s.key);songs=!!s.song;if(s.deck)$('rDeck').value=s.deck;paint();st.replaceChildren();
   if(!s.song){const text=s.key.replace(/^DARE: /,''),col=COLORS[s.deck],card=el(st,'div','card card-enter');
    card.innerHTML=`<div class="card-front-face"><div class="card-header">${chipHTML(s.key!==text,col)}<span class="card-num">#${s.turn}</span></div><div class="card-player" style="background:${col}"></div><div class="card-body"><p class="card-question"></p></div><div class="card-footer-line">Deeper-Decks™</div></div>`;
    card.querySelector('.card-player').textContent=s.who;const q=card.querySelector('.card-question');q.textContent=text;let f=26;q.style.fontSize=f+'px';while(q.offsetHeight>q.parentElement.clientHeight&&f>13)q.style.fontSize=--f+'px';return}
-  const box=el(st,'div','sr-art-box'),info=el(st,'div','sr-info');el(info,'div','sr-song-title',s.title);el(info,'div','sr-song-artist',s.artist);el(info,'div','sr-player-tag',s.verdict?`${s.who}: ${s.verdict}`:`${s.who}, sing it!`);
-  const clipBtn=el(info,'button','sr-player-tag','Play clip for everyone');clipBtn.style.display='none';
+  const box=el(st,'div','sr-art-box'),info=el(st,'div','sr-info');el(info,'div','sr-song-title',s.title);el(info,'div','sr-song-artist',s.artist);const pills=el(info,'div','pillrow');el(pills,'div','sr-player-tag',s.verdict?`${s.who}: ${s.verdict}`:`${s.who}, sing it!`);
+  const clipBtn=el(pills,'button','sr-player-tag');clipBtn.innerHTML='<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20"/></svg>Play clip';clipBtn.style.display='none';
   art(s.title,s.artist,(img,url)=>{if(r.state!==s)return;const i=el(box,'img','');i.crossOrigin='anonymous';i.src=img;if(url){clipBtn.style.display='';clipBtn.onclick=()=>{playClip(url);send('clip',{url})}}});
-  if(!s.verdict){const bar=el(st,'div','sr-bar-state');['Pass','Drink'].forEach(v=>{el(bar,'button','sr-verdict-'+v.toLowerCase(),v).onclick=()=>{r.clip.pause();const n={...s,verdict:v};show(n);sfx(v==='Pass'?'draw':'dare');send('state',n)}})}};
- $('rGo').onclick=()=>{const list=Object.values(names());let s;r.clip.pause();
+  if(!s.verdict){const bar=el(st,'div','sr-bar-state');['Pass','Drink'].forEach(v=>{el(bar,'button','sr-verdict-'+v.toLowerCase(),v).onclick=()=>{stopClip();const n={...s,verdict:v};show(n);sfx(v==='Pass'?'draw':'dare');send('state',n)}})}};
+ $('rGo').onclick=()=>{const list=Object.values(names());let s;stopClip();
   if(songs){if(isGuest()){if(_srGuestSpinsUsed>=3){showPaywall('song_spins',true);return}_srGuestSpinsUsed++}
    const g=$('rGenre').value,set=SONG_CACHE.filter(x=>g==='All'||genreOf(x)===g),left=set.filter(x=>!r.used.has(x.title+x.artist)),x=(left.length?left:set)[Math.random()*(left.length||set.length)|0];s={song:1,title:x.title,artist:x.artist,key:x.title+x.artist}}
   else{if(!checkGuestCardLimit())return;const d=deck(),left=DECKS[d].filter(c=>!r.used.has(c)),set=left.length?left:DECKS[d];s={deck:d,key:set[Math.random()*set.length|0]};if(isGuest())spend()}
@@ -3209,7 +3219,7 @@ const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toStr
  const names=()=>Object.fromEntries(Object.entries(ch.presenceState()).map(([k,v])=>[k,v[0].name]));
  const tile=(id,label)=>{let t=$('t_'+id);if(!t){t=el($('tiles'),'div','tile');t.id='t_'+id;t.innerHTML='<video autoplay playsinline muted></video><audio autoplay></audio><span></span>'}t.querySelector('span').textContent=label;return t};
  const hear=()=>document.querySelectorAll('#tiles audio,#tiles video').forEach(m=>m.srcObject&&m.play().catch(()=>{}));
- const feed=(id,stream)=>{const t=tile(id,id===me?name+' (you)':names()[id]||'Friend'),v=t.querySelector('video'),a=t.querySelector('audio');v.muted=true;v.srcObject=stream;if(id!==me)a.srcObject=stream;hear()};
+ const feed=(id,stream)=>{const t=tile(id,id===me?name+' (you)':names()[id]||'Friend');t.classList.toggle('me',id===me);const v=t.querySelector('video'),a=t.querySelector('audio');v.muted=true;v.srcObject=stream;if(id!==me)a.srcObject=stream;hear()};
  const offer=async id=>{const pc=peer(id);await pc.setLocalDescription(await pc.createOffer());send('sig',{to:id,from:me,sdp:pc.localDescription})};
  const peer=id=>{if(r.pc[id])return r.pc[id];const pc=r.pc[id]=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pc.q=[];
   ['audio','video'].forEach(kind=>{const t=r.stream?.getTracks().find(t=>t.kind===kind);t?pc.addTrack(t,r.stream):pc.addTransceiver(kind)});
@@ -3218,6 +3228,7 @@ const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toStr
  const media=async()=>{r.stream?.getTracks().forEach(t=>t.stop());r.stream=await getMedia();if(R!==r){r.stream?.getTracks().forEach(t=>t.stop());return}
   feed(me,r.stream||new MediaStream());const miss=['audio','video'].filter(k=>!r.stream?.getTracks().some(t=>t.kind===k));
   if(miss.length)showConfirm({title:'Check your '+miss.map(k=>k==='audio'?'mic':'camera').join(' and '),msg:'Allow access in your browser settings, close other calls, then use “Fix my camera and mic” in the menu.',okLabel:'OK'})};
+ let tapped=0;st.onclick=e=>{if(e.target.closest('button'))return;const open=r.state?.song&&!r.state.verdict&&songs;if(!open&&(songs||e.target.closest('.card'))&&Date.now()-tapped>900){tapped=Date.now();$('rGo').click()}};
  idle();paint();await media();if(R!==r)return;
  ch.on('broadcast',{event:'state'},m=>{show(m.payload);sfx('draw')}).on('broadcast',{event:'clip'},m=>playClip(m.payload.url))
  .on('broadcast',{event:'redo'},m=>{const id=m.payload.from;r.pc[id]?.close();delete r.pc[id];if(me<id)offer(id)})
@@ -3228,26 +3239,26 @@ const join=async(name,code)=>{closeM('playerModal');const me=Math.random().toStr
    ids.filter(id=>id!==me).forEach(id=>{tile(id,(Object.values(ch.presenceState()[id])[0].rec?'● ':'')+n[id]);if(!r.pc[id]&&me<id)offer(id)});
    [...$('tiles').children].forEach(t=>{const id=t.id.slice(2);if(id!==me&&!n[id]){r.pc[id]?.close();delete r.pc[id];t.remove()}});if(r.state&&ids[0]===me)send('state',r.state)})
  .subscribe(s=>{if(s==='SUBSCRIBED')ch.track({name});else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')showConfirm({title:'Couldn’t join',msg:'Check your internet, leave the room and try again.',okLabel:'OK'})});
- $('room').onclick=e=>{hear();if(!e.target.closest('#rDots'))$('rMenu').classList.remove('open')};
+ $('room').onclick=e=>{hear();if(!e.target.closest('#rDots'))$('rMenu')?.classList.remove('open')};
  $('rDots').onclick=()=>$('rMenu').classList.toggle('open');$('rX').onclick=leave;
- $('rRetry').onclick=async()=>{await media();Object.values(r.pc).forEach(p=>p.close());r.pc={};send('redo',{from:me});Object.keys(names()).filter(id=>id!==me&&me<id).forEach(offer)};
- $('rShare').onclick=()=>{const url=location.origin+location.pathname+'?room='+code;navigator.share?navigator.share({url,text:'Join my Deeper-Decks room '+code}).catch(()=>{}):navigator.clipboard?.writeText(url)};
- const flip=(b,kind,on,off)=>b.onclick=()=>{const t=r.stream?.getTracks().find(t=>t.kind===kind);if(t){t.enabled=!t.enabled;b.textContent=t.enabled?on:off}};flip($('rMic'),'audio','Mute','Unmute');flip($('rCam'),'video','Camera off','Camera on');
+ $('rRetry').onclick=async()=>{if(r.rec?.state==='recording')r.rec.stop();await media();Object.values(r.pc).forEach(p=>p.close());r.pc={};send('redo',{from:me});Object.keys(names()).filter(id=>id!==me&&me<id).forEach(offer)};
+ $('rShare').onclick=()=>{const url=location.origin+location.pathname+'?room='+code;navigator.share?navigator.share({url,text:'Join my Deeper-Decks room '+code}).catch(()=>{}):navigator.clipboard?.writeText(url).then(()=>{$('rShare').textContent='Link copied'})};
+ const flip=(b,kind,on,off)=>b.onclick=()=>{const t=r.stream?.getTracks().find(t=>t.kind===kind);if(t){t.enabled=!t.enabled;b.textContent=t.enabled?on:off}else showConfirm({title:'Not available',msg:'Your '+(kind==='audio'?'mic':'camera')+' is blocked. Allow it, then use “Fix my camera and mic”.',okLabel:'OK'})};flip($('rMic'),'audio','Mute','Unmute');flip($('rCam'),'video','Camera off','Camera on');
  /* Recording: draws the game and faces onto one canvas, and tells the room */
- $('rRec').onclick=()=>{if(r.rec?.state==='recording'){r.rec.stop();return}
-  const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const x=cv.getContext('2d'),ac=getAC(),mix=ac.createMediaStreamDestination();
-  document.querySelectorAll('#tiles video').forEach(v=>{if(v.srcObject?.getAudioTracks().length)ac.createMediaStreamSource(v.srcObject).connect(mix)});
+ $('rRec').onclick=async()=>{if(r.rec?.state==='recording'){r.rec.stop();return}
+  const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const x=cv.getContext('2d'),ac=getAC();await ac.resume();const mix=r.mix=ac.createMediaStreamDestination();
+  [r.stream,...[...document.querySelectorAll('#tiles audio')].map(a=>a.srcObject)].forEach(s=>{if(s?.getAudioTracks().length)ac.createMediaStreamSource(s).connect(mix)});
   const out=cv.captureStream(30);mix.stream.getAudioTracks().forEach(t=>out.addTrack(t));const type=MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm',parts=[],rec=r.rec=new MediaRecorder(out,{mimeType:type});
   const lines=(text,y,size,color)=>{x.font=`900 ${size}px Figtree,sans-serif`;x.fillStyle=color;x.textAlign='center';let l='';for(const w of text.split(' ')){if(x.measureText(l+w).width>620&&l){x.fillText(l,360,y);y+=size*1.3;l=''}l+=w+' '}x.fillText(l,360,y);return y+size*1.5};
   const draw=()=>{if(rec.state!=='recording')return;requestAnimationFrame(draw);const s=r.state;x.fillStyle='#141414';x.fillRect(0,0,720,1280);let y=lines('Deeper-Decks™',80,40,'#fff')+30;
    if(s){y=lines(s.who,y,40,s.song?'#27C07A':COLORS[s.deck]);const img=st.querySelector('img');if(s.song&&img?.naturalWidth){x.drawImage(img,160,y-20,400,400);y+=450}y=lines(s.song?s.title:s.key.replace(/^DARE: /,''),y,44,'#fff');if(s.song)lines(s.verdict||s.artist,y,32,'#aaa')}
-   const vs=[...document.querySelectorAll('#tiles video')],w=Math.min(232,700/Math.min(vs.length,3));vs.forEach((v,i)=>{if(v.videoWidth){const side=Math.min(v.videoWidth,v.videoHeight);x.drawImage(v,(v.videoWidth-side)/2,(v.videoHeight-side)/2,side,side,12+(i%3)*w,800+Math.floor(i/3)*w,w-8,w-8)}})};
-  rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{const file=new File(parts,'deeper-decks-room.'+type.slice(6),{type});if(R!==r)return;ch.track({name});$('rRec').textContent='Record game';$('rSave').style.display='';
+   const vs=[...document.querySelectorAll('#tiles video')],w=Math.min(232,700/Math.min(vs.length,3));vs.forEach((v,i)=>{if(v.videoWidth){const side=Math.min(v.videoWidth,v.videoHeight);x.save();let dx=12+(i%3)*w;if(v.parentElement.classList.contains('me')){x.translate(2*dx+w-8,0);x.scale(-1,1)}x.drawImage(v,(v.videoWidth-side)/2,(v.videoHeight-side)/2,side,side,12+(i%3)*w,800+Math.floor(i/3)*w,w-8,w-8);x.restore()}})};
+  rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{r.mix=null;const file=new File(parts,'deeper-decks-room.'+type.slice(6),{type});if(R!==r)return;ch.track({name});$('rRec').textContent='Record game';$('rSave').style.display='';
    $('rSave').onclick=()=>{if(navigator.canShare?.({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}};$('rMenu').classList.add('open')};
   rec.start(1000);ch.track({name,rec:true});$('rRec').textContent='Stop recording';draw()}};
 /* Phones only allow sound after a tap: wake it on every tap, with a small click on buttons */
 document.addEventListener('pointerdown',e=>{if(!$('soundTog').checked)return;try{const c=getAC();c.resume();if(!e.target.closest('button'))return;const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=600;g.gain.setValueAtTime(.06,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.08);o.start();o.stop(c.currentTime+.08)}catch(e){}},true);
-['startBtn','dotsMenu','srDotsMenu'].forEach(id=>{const b=document.createElement('button');b.className=id==='startBtn'?'onlineBtn':'dots-item';b.textContent='Play online with friends';b.onclick=()=>{closeDots();closeSRDots();openRoom()};id==='startBtn'?$(id).after(b):$(id).prepend(b)});
+['startBtn','dotsMenu','srDotsMenu'].forEach(id=>{const b=document.createElement('button');b.className=id==='startBtn'?'onlineBtn':'dots-item';const globe='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20"/></svg>';b.innerHTML=(id==='startBtn'?globe:'<span class="di-icon">'+globe+'</span>')+'<span>Play online with friends</span>';b.onclick=()=>{closeDots();closeSRDots();openRoom()};id==='startBtn'?$(id).after(b):$(id).prepend(b)});
 let invite=new URLSearchParams(location.search).get('room');
 const open3=openPlayerModal;openPlayerModal=()=>{open3();if(invite){openRoom(invite.slice(0,5));invite=null}};
 /* Clearer sign-up limit message */
